@@ -2,15 +2,34 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
-import { products, type Category } from "@/lib/products";
+import { products, type Category, type Product } from "@/lib/products";
 
-type Filter = "all" | Category;
+/** Categories, plus "made-to-order", which filters on availability across both categories. */
+type Filter = "all" | Category | "made-to-order";
+
+const isMadeToOrder = (p: Product) => p.availability.type === "made-to-order";
+
+/** Lead-time range across made-to-order pieces, e.g. "4–28 days", so the hint stays accurate. */
+function leadTimeHint() {
+  const mto = products.map((p) => p.availability).filter((a) => a.type === "made-to-order");
+  if (mto.length === 0) return "";
+  return `${Math.min(...mto.map((a) => a.minDays))}–${Math.max(...mto.map((a) => a.maxDays))} days`;
+}
 
 const TABS: { id: Filter; label: string; hint: string }[] = [
   { id: "all", label: "All", hint: "" },
   { id: "accessories", label: "Accessories", hint: "€3–€25" },
   { id: "wearables", label: "Wearables", hint: "€38–€100" },
+  { id: "made-to-order", label: "Made to order", hint: leadTimeHint() },
 ];
+
+const FILTER_IDS = new Set<string>(TABS.map((t) => t.id));
+
+function matches(p: Product, f: Filter) {
+  if (f === "all") return true;
+  if (f === "made-to-order") return isMadeToOrder(p);
+  return p.category === f;
+}
 
 /** Must be rendered inside <Suspense> (it reads search params). */
 export function Catalog() {
@@ -18,7 +37,7 @@ export function Catalog() {
   const router = useRouter();
   const pathname = usePathname();
   const c = params.get("category");
-  const filter: Filter = c === "accessories" || c === "wearables" ? c : "all";
+  const filter: Filter = c && FILTER_IDS.has(c) ? (c as Filter) : "all";
 
   function choose(f: Filter) {
     const next = new URLSearchParams(params);
@@ -28,7 +47,7 @@ export function Catalog() {
     router.replace(`${pathname}${qs ? `?${qs}` : ""}#shop`, { scroll: false });
   }
 
-  const visible = filter === "all" ? products : products.filter((p) => p.category === filter);
+  const visible = products.filter((p) => matches(p, filter));
 
   return (
     <div>
@@ -48,6 +67,12 @@ export function Catalog() {
           </button>
         ))}
       </div>
+      {filter === "made-to-order" && (
+        <p className="-mt-4 mb-8 max-w-2xl text-sm text-ink-soft">
+          These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is
+          shown on each piece, and we email you tracking as soon as it ships.
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
         {visible.map((p) => (
           <ProductCard key={p.id} product={p} />

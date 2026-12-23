@@ -21,6 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: "Accessories", url: "/?category=accessories#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Wearables", url: "/?category=wearables#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Made to order", url: "/?category=made-to-order#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

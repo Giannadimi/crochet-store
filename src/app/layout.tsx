@@ -83,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/50">Shop</p>
                 <Link href="/?category=accessories#shop" className="block text-white/80 hover:text-white">Accessories</Link>
                 <Link href="/?category=wearables#shop" className="block text-white/80 hover:text-white">Wearables</Link>
+                <Link href="/?category=made-to-order#shop" className="block text-white/80 hover:text-white">Made to order</Link>
               </div>
               <div className="space-y-2.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/50">Help</p>

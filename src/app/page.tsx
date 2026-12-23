@@ -23,7 +23,7 @@ export default function HomePage() {
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="#shop" className="btn-primary">Shop the collection</Link>
-            <Link href="/?category=wearables#shop" className="btn-secondary">Made to order</Link>
+            <Link href="/?category=made-to-order#shop" className="btn-secondary">Made to order</Link>
           </div>
         </div>
         <div className="relative mx-auto grid w-full max-w-md grid-cols-2 gap-4" aria-hidden>

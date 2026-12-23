@@ -18,10 +18,11 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden gap-7 text-sm sm:flex" aria-label="Main">
+        <nav className="hidden gap-6 text-sm md:flex" aria-label="Main">
           <Link href="/#shop" className="nav-link">Shop all</Link>
           <Link href="/?category=accessories#shop" className="nav-link">Accessories</Link>
           <Link href="/?category=wearables#shop" className="nav-link">Wearables</Link>
+          <Link href="/?category=made-to-order#shop" className="nav-link">Made to order</Link>
           <Link href="/#craft" className="nav-link">Our craft</Link>
         </nav>
 
