@@ -9,12 +9,12 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-oat/70 bg-linen/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-2" aria-label="Loop & Loom home">
+        <Link href="/" className="flex items-center gap-2" aria-label="Jasmine Crochet home">
           <svg viewBox="0 0 32 32" className="h-7 w-7 text-terracotta" aria-hidden>
             <circle cx="16" cy="16" r="13" fill="currentColor" />
             <path d="M6 12q10 6 20-2M5 18q11 6 22-3M9 25q8-2 13-14" fill="none" stroke="#F7F1E6" strokeWidth="1.6" strokeLinecap="round" />
           </svg>
-          <span className="font-serif text-xl tracking-tight">Loop &amp; Loom</span>
+          <span className="font-serif text-xl tracking-tight">Jasmine Crochet</span>
         </Link>
 
         <nav className="hidden gap-7 text-sm sm:flex" aria-label="Main">

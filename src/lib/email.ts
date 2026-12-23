@@ -5,7 +5,7 @@ import { formatPrice } from "@/lib/format";
 /**
  * Order confirmation via Resend's REST API (no SDK needed).
  * No-op unless RESEND_API_KEY and EMAIL_FROM are set.
- * EMAIL_FROM must use a domain verified in Resend, e.g. "Loop & Loom <orders@yourdomain.com>".
+ * EMAIL_FROM must use a domain verified in Resend, e.g. "Jasmine Crochet <orders@yourdomain.com>".
  */
 export async function sendOrderConfirmation(order: OrderDetails): Promise<void> {
   const key = process.env.RESEND_API_KEY;
@@ -44,7 +44,7 @@ export async function sendOrderConfirmation(order: OrderDetails): Promise<void> 
     body: JSON.stringify({
       from,
       to: [order.email],
-      subject: "Your Loop & Loom order is confirmed 🧶",
+      subject: "Your Jasmine Crochet order is confirmed 🧶",
       html,
     }),
   });

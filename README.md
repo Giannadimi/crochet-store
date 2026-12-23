@@ -1,4 +1,4 @@
-# Loop & Loom — handmade crochet storefront (PWA + Stripe Checkout)
+# Jasmine Crochet — handmade crochet storefront (PWA + Stripe Checkout)
 
 Next.js (App Router, TypeScript) + Tailwind CSS v4 storefront for handmade crochet clothing and
 accessories. Installable as an app (PWA) and paid through Stripe-hosted Checkout.

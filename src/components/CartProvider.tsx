@@ -24,7 +24,7 @@ import {
   type SizeOption,
 } from "@/lib/products";
 
-const STORAGE_KEY = "loop-loom:cart:v1";
+const STORAGE_KEY = "jasmine-crochet:cart:v1";
 
 /** What we persist: identifiers and quantity only. Prices are always derived from the catalog. */
 export interface CartLine {

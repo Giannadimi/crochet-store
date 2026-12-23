@@ -1,4 +1,4 @@
--- Loop & Loom order storage. Run in the Supabase SQL editor or with `supabase db push`.
+-- Jasmine Crochet order storage. Run in the Supabase SQL editor or with `supabase db push`.
 
 create table if not exists public.stripe_events (
   id          text primary key,              -- Stripe event.id → idempotency key

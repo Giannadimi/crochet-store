@@ -1,9 +1,9 @@
-/* Loop & Loom service worker — offline fallback + static asset caching.
+/* Jasmine Crochet service worker — offline fallback + static asset caching.
  * Bump VERSION when you change this file's caching logic or the precache list.
  */
 const VERSION = "v1";
-const PAGES = `ll-pages-${VERSION}`;
-const ASSETS = `ll-assets-${VERSION}`;
+const PAGES = `jc-pages-${VERSION}`;
+const ASSETS = `jc-assets-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const PRECACHE = ["/", OFFLINE_URL, "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 

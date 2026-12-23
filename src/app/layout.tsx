@@ -14,10 +14,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Loop & Loom — Handmade crochet", template: "%s · Loop & Loom" },
+  title: { default: "Jasmine Crochet — Handmade crochet clothing & accessories", template: "%s · Jasmine Crochet" },
   description: "Hand-crocheted clothing and accessories, made in small batches. Scrunchies, bucket hats, cardigans and more.",
-  applicationName: "Loop & Loom",
-  appleWebApp: { capable: true, title: "Loop & Loom", statusBarStyle: "default" },
+  applicationName: "Jasmine Crochet",
+  appleWebApp: { capable: true, title: "Jasmine Crochet", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   icons: {
     icon: [
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
-  openGraph: { type: "website", siteName: "Loop & Loom" },
+  openGraph: { type: "website", siteName: "Jasmine Crochet" },
 };
 
 export const viewport: Viewport = {
@@ -43,7 +43,7 @@ window.__installPrompt = null;
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
   window.__installPrompt = e;
-  window.dispatchEvent(new Event('loop-loom:installable'));
+  window.dispatchEvent(new Event('jasmine-crochet:installable'));
 });`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="mt-24 border-t border-oat bg-cream/60">
             <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 text-sm sm:grid-cols-3">
               <div>
-                <p className="font-serif text-lg">Loop &amp; Loom</p>
+                <p className="font-serif text-lg">Jasmine Crochet</p>
                 <p className="mt-2 text-ink-soft">Hand-crocheted in small batches. Every stitch made by a person, not a machine.</p>
               </div>
               <div className="space-y-2">
@@ -76,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <InstallAppLink className="text-ink-soft underline underline-offset-4 hover:text-ink" />
               </div>
             </div>
-            <p className="pb-8 text-center text-xs text-ink-soft">© {new Date().getFullYear()} Loop &amp; Loom</p>
+            <p className="pb-8 text-center text-xs text-ink-soft">© {new Date().getFullYear()} Jasmine Crochet</p>
           </footer>
           <CartDrawer />
           <InstallPrompt />

@@ -15,9 +15,9 @@ declare global {
   }
 }
 
-const DISMISS_KEY = "loop-loom:install-dismissed-at";
+const DISMISS_KEY = "jasmine-crochet:install-dismissed-at";
 const DISMISS_DAYS = 14;
-export const SHOW_INSTALL_EVENT = "loop-loom:show-install";
+export const SHOW_INSTALL_EVENT = "jasmine-crochet:show-install";
 
 function isStandalone() {
   return (
@@ -65,12 +65,12 @@ export function InstallPrompt() {
     };
     const onManual = () => showIfAllowed(true);
 
-    window.addEventListener("loop-loom:installable", onAvailable);
+    window.addEventListener("jasmine-crochet:installable", onAvailable);
     window.addEventListener("appinstalled", onInstalled);
     window.addEventListener(SHOW_INSTALL_EVENT, onManual);
     return () => {
       clearTimeout(t);
-      window.removeEventListener("loop-loom:installable", onAvailable);
+      window.removeEventListener("jasmine-crochet:installable", onAvailable);
       window.removeEventListener("appinstalled", onInstalled);
       window.removeEventListener(SHOW_INSTALL_EVENT, onManual);
     };
@@ -104,7 +104,7 @@ export function InstallPrompt() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 rounded-xl" />
         <div className="flex-1">
-          <p id="install-title" className="font-medium">Get the Loop &amp; Loom app</p>
+          <p id="install-title" className="font-medium">Get the Jasmine Crochet app</p>
           {mode === "native" ? (
             <p className="text-sm text-ink-soft">Install for faster browsing, your basket on your home screen, and offline access.</p>
           ) : (

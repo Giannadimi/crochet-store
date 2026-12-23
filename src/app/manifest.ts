@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Loop & Loom — Handmade crochet",
-    short_name: "Loop & Loom",
+    name: "Jasmine Crochet — Handmade crochet clothing & accessories",
+    short_name: "Jasmine Crochet",
     description: "Hand-crocheted clothing and accessories, made in small batches.",
     start_url: "/?source=pwa",
     scope: "/",

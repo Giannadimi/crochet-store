@@ -37,7 +37,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     name: product.name,
     description: product.description,
     material: product.fiber,
-    brand: { "@type": "Brand", name: "Loop & Loom" },
+    brand: { "@type": "Brand", name: "Jasmine Crochet" },
     offers: {
       "@type": "Offer",
       priceCurrency: "EUR",
