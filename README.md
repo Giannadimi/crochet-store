@@ -1,0 +1,91 @@
+# Loop & Loom — handmade crochet storefront (PWA + Stripe Checkout)
+
+Next.js (App Router, TypeScript) + Tailwind CSS v4 storefront for handmade crochet clothing and
+accessories. Installable as an app (PWA) and paid through Stripe-hosted Checkout.
+
+## Quick start
+
+```bash
+nvm use            # Node 22 (see .nvmrc)
+npm install        # stripe, @supabase/supabase-js, next, react, tailwindcss, sharp, …
+cp .env.example .env.local   # then fill in your Stripe test keys
+npm run dev
+```
+
+To set up a fresh project from scratch, these are the equivalent installs:
+
+```bash
+npm install next react react-dom stripe @supabase/supabase-js server-only
+npm install -D typescript @types/node @types/react @types/react-dom tailwindcss @tailwindcss/postcss sharp
+```
+
+> `@stripe/stripe-js` isn't needed. The server creates the Checkout Session and returns
+> `session.url`, and the browser redirects to it (Stripe has removed `redirectToCheckout`). Add
+> `@stripe/stripe-js` / `@stripe/react-stripe-js` only if you switch to embedded Checkout or Elements.
+
+### Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | `pk_test_…` (only needed for embedded Checkout or Elements) |
+| `STRIPE_SECRET_KEY` | `sk_test_…`, server only |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…` from `stripe listen` or the Dashboard endpoint |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for success/cancel redirects, e.g. `https://shop.example.com` |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Production order store (run `supabase/migrations/0001_orders.sql`) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Optional order-confirmation emails |
+
+Without Supabase, orders are written to `.data/orders.json`. That only works for local development.
+
+## Project layout
+
+```
+src/
+  app/
+    api/checkout/route.ts          # Re-prices the cart server-side and creates the Checkout Session
+    api/webhooks/stripe/route.ts   # Raw body + signature check, event.id idempotency, records orders
+    checkout/success/page.tsx      # Display only: fulfilment happens in the webhook
+    checkout/cancel/page.tsx
+    offline/page.tsx               # Service-worker offline fallback
+    products/[slug]/page.tsx
+    manifest.ts                    # Web app manifest (/manifest.webmanifest)
+    layout.tsx, page.tsx, globals.css
+  components/                      # CartProvider (localStorage), CartDrawer, InstallPrompt, ProductDetail, …
+  lib/
+    products.ts                    # Catalog + types: the single source of truth for prices and stock
+    stripe.ts, orders.ts, order-store-*.ts, email.ts, format.ts
+public/sw.js                       # Service worker (network-first pages, cache-first static assets)
+public/icons/                      # 192, 512, maskable 512, apple-touch-icon (npm run icons)
+supabase/migrations/0001_orders.sql
+```
+
+## Testing webhooks locally
+
+```bash
+stripe login
+stripe listen --forward-to localhost:3000/api/webhooks/stripe   # or: npm run stripe:listen
+```
+
+Copy the `whsec_…` secret it prints into `STRIPE_WEBHOOK_SECRET` and restart `npm run dev`. Then
+check out with test card `4242 4242 4242 4242` (any future expiry, any CVC). You should see
+`checkout.session.completed` arrive with a 200 response, and an order written to `.data/orders.json`
+(or Supabase). You can also run `stripe trigger checkout.session.completed` to exercise signature
+verification and idempotency, but that sends a synthetic session with none of your line items.
+
+## Deploying (HTTPS is required to install)
+
+Browsers only register a service worker and offer "Install app" on HTTPS (or `localhost`).
+
+1. Deploy to any HTTPS host, such as Vercel (`vercel --prod`) or Netlify, and use Node 22.
+2. Set all the env vars above, with `NEXT_PUBLIC_SITE_URL` set to your production URL.
+3. In the Stripe Dashboard, go to **Developers → Webhooks → Add endpoint** and enter
+   `https://YOUR_DOMAIN/api/webhooks/stripe`. Select `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, then use
+   that endpoint's signing secret as `STRIPE_WEBHOOK_SECRET`.
+4. Configure Supabase. Serverless filesystems are ephemeral, so the JSON file store loses orders there.
+5. Verify the PWA in Chrome DevTools under **Application → Manifest / Service workers**. On Android
+   and desktop Chrome the install banner appears. On iOS Safari the banner shows the
+   **Share → Add to Home Screen** steps instead.
+
+To test the install on a phone before deploying, run `npm run build && npm start` and expose it over
+HTTPS with a tunnel such as `cloudflared tunnel --url http://localhost:3000` or `ngrok http 3000`.
+The service worker is disabled in `next dev` unless `NEXT_PUBLIC_ENABLE_SW_IN_DEV=true`.

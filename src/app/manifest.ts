@@ -1,0 +1,26 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: "/",
+    name: "Loop & Loom — Handmade crochet",
+    short_name: "Loop & Loom",
+    description: "Hand-crocheted clothing and accessories, made in small batches.",
+    start_url: "/?source=pwa",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#f7f1e6",
+    theme_color: "#f7f1e6",
+    categories: ["shopping", "lifestyle"],
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    shortcuts: [
+      { name: "Accessories", url: "/?category=accessories#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Wearables", url: "/?category=wearables#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    ],
+  };
+}

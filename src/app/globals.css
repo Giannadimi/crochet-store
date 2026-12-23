@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-linen: #f7f1e6;
+  --color-cream: #efe6d6;
+  --color-oat: #e3d6bf;
+  --color-oat-dark: #cdbb9c;
+  --color-ink: #2e241d;
+  --color-ink-soft: #75665a;
+  --color-terracotta: #b8613d;
+  --color-terracotta-dark: #96492a;
+  --color-sage: #a3b18a;
+  --color-moss: #6f7a4e;
+  --color-moss-dark: #4c5634;
+  --color-butter: #efd48a;
+  --color-cocoa: #6b4c3a;
+
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes rise {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  @apply bg-linen text-ink font-sans antialiased;
+  /* Subtle woven texture */
+  background-image: radial-gradient(rgba(120, 90, 60, 0.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 font-medium text-linen transition hover:bg-terracotta-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-full border border-ink px-6 py-3 font-medium transition hover:bg-ink hover:text-linen;
+  }
+  .qty-btn {
+    @apply grid h-9 w-9 place-items-center rounded-full text-lg transition hover:bg-oat/60 disabled:cursor-not-allowed disabled:opacity-30;
+  }
+  .nav-link {
+    @apply underline-offset-[6px] decoration-terracotta decoration-2 hover:underline;
+  }
+}
