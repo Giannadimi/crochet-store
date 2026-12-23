@@ -12,8 +12,10 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-oat/80 bg-linen/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
         <Link href="/" className="flex items-center transition hover:scale-[1.03]" aria-label="Jasmine Crochet home">
-          {/* Original artwork has transparent padding; at full header height the sticker reads ~56px tall. */}
-          <Image {...LOGOS.wordmarkPinkButter} alt="Jasmine Crochet" sizes="80px" priority className="h-20 w-20" />
+          {/* The stamp fills ~48% of its transparent canvas, so it is scaled up inside a round frame. */}
+          <span className="block h-16 w-16 overflow-hidden rounded-full">
+            <Image {...LOGOS.stampGreen} alt="Jasmine Crochet" sizes="128px" priority className="h-full w-full scale-[1.95] object-contain" />
+          </span>
         </Link>
 
         <nav className="hidden gap-7 text-sm sm:flex" aria-label="Main">
