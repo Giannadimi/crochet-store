@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Checkout canceled", robots: { index:
 export default function CancelPage() {
   return (
     <div className="mx-auto max-w-lg px-5 py-24 text-center">
-      <h1 className="font-serif text-4xl">Checkout canceled</h1>
+      <h1 className="font-display text-4xl">Checkout canceled</h1>
       <p className="mt-4 text-ink-soft">
         No payment was taken. Your basket is still saved on this device whenever you&apos;re ready.
       </p>

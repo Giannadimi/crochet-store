@@ -1,20 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
+import { LOGOS } from "@/lib/brand";
 
 export function Header() {
   const { itemCount, open, hydrated } = useCart();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-oat/70 bg-linen/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link href="/" className="flex items-center gap-2" aria-label="Jasmine Crochet home">
-          <svg viewBox="0 0 32 32" className="h-7 w-7 text-terracotta" aria-hidden>
-            <circle cx="16" cy="16" r="13" fill="currentColor" />
-            <path d="M6 12q10 6 20-2M5 18q11 6 22-3M9 25q8-2 13-14" fill="none" stroke="#F7F1E6" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          <span className="font-serif text-xl tracking-tight">Jasmine Crochet</span>
+    <header className="sticky top-0 z-40 border-b border-oat/80 bg-linen/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
+        <Link href="/" className="flex items-center transition hover:scale-[1.03]" aria-label="Jasmine Crochet home">
+          {/* Original artwork has transparent padding; at full header height the sticker reads ~56px tall. */}
+          <Image {...LOGOS.wordmarkPinkButter} alt="Jasmine Crochet" sizes="80px" priority className="h-20 w-20" />
         </Link>
 
         <nav className="hidden gap-7 text-sm sm:flex" aria-label="Main">
@@ -26,7 +25,7 @@ export function Header() {
 
         <button
           onClick={open}
-          className="relative flex items-center gap-2 rounded-full border border-oat-dark px-4 py-2 text-sm transition hover:bg-oat/50"
+          className="relative flex items-center gap-2 rounded-full border border-oat-dark bg-white px-4 py-2 text-sm font-medium transition hover:border-ink"
           aria-label={`Open cart${hydrated ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -35,7 +34,7 @@ export function Header() {
           </svg>
           <span className="hidden sm:inline">Basket</span>
           {hydrated && itemCount > 0 && (
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-terracotta px-1 text-[11px] font-semibold text-white">
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-white">
               {itemCount}
             </span>
           )}

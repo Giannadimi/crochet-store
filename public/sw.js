@@ -1,7 +1,7 @@
 /* Jasmine Crochet service worker — offline fallback + static asset caching.
  * Bump VERSION when you change this file's caching logic or the precache list.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const PAGES = `jc-pages-${VERSION}`;
 const ASSETS = `jc-assets-${VERSION}`;
 const OFFLINE_URL = "/offline";

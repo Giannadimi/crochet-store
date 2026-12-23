@@ -31,7 +31,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   if (!session || session.status !== "complete") {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <h1 className="font-serif text-4xl">We couldn&apos;t find that order</h1>
+        <h1 className="font-display text-4xl">We couldn&apos;t find that order</h1>
         <p className="mt-4 text-ink-soft">
           If you completed payment, don&apos;t worry — your order is safe and a confirmation email is on its way.
         </p>
@@ -46,8 +46,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   return (
     <div className="mx-auto max-w-xl px-5 py-20">
       <ClearCartOnMount />
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-terracotta">Order confirmed</p>
-      <h1 className="mt-3 font-serif text-5xl leading-tight">
+      <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Order confirmed</p>
+      <h1 className="mt-3 font-display text-5xl leading-tight">
         Thank you{firstName ? `, ${firstName}` : ""}!
       </h1>
       <p className="mt-4 text-ink-soft">

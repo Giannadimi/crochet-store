@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
@@ -8,8 +9,9 @@ import { Header } from "@/components/Header";
 import { InstallAppLink, InstallPrompt } from "@/components/InstallPrompt";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { siteUrl } from "@/lib/format";
+import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
 
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f1e6",
+  themeColor: "#fffbf5",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -48,7 +50,7 @@ window.addEventListener('beforeinstallprompt', function (e) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
+    <html lang="en" className={`${jakarta.variable} ${inter.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: captureInstallPrompt }} />
       </head>
@@ -59,24 +61,34 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           <Header />
           <main id="main" className="flex-1">{children}</main>
-          <footer className="mt-24 border-t border-oat bg-cream/60">
-            <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 text-sm sm:grid-cols-3">
-              <div>
-                <p className="font-serif text-lg">Jasmine Crochet</p>
-                <p className="mt-2 text-ink-soft">Hand-crocheted in small batches. Every stitch made by a person, not a machine.</p>
+          <footer className="mt-24 bg-ink text-white">
+            <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 text-sm sm:grid-cols-[1.4fr_1fr_1fr]">
+              <div className="flex items-start gap-5">
+                <div className="h-22 w-22 shrink-0 overflow-hidden">
+                  <Image {...LOGOS.stampWhite} alt="" sizes="180px" className="h-full w-full scale-[1.95] object-contain" />
+                </div>
+                <div>
+                  <p className="font-display text-lg">Jasmine Crochet</p>
+                  <p className="mt-2 max-w-xs text-white/70">Handmade crochet wearables and accessories, made in small batches. Every stitch by hand.</p>
+                  <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block font-medium text-pink hover:text-white">
+                    @jasmine.crochet.gr
+                  </a>
+                </div>
               </div>
-              <div className="space-y-2">
-                <p className="font-medium">Shop</p>
-                <Link href="/?category=accessories#shop" className="block text-ink-soft hover:text-ink">Accessories</Link>
-                <Link href="/?category=wearables#shop" className="block text-ink-soft hover:text-ink">Wearables</Link>
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/50">Shop</p>
+                <Link href="/?category=accessories#shop" className="block text-white/80 hover:text-white">Accessories</Link>
+                <Link href="/?category=wearables#shop" className="block text-white/80 hover:text-white">Wearables</Link>
               </div>
-              <div className="space-y-2">
-                <p className="font-medium">Help</p>
-                <p className="text-ink-soft">Free EU shipping over €60</p>
-                <InstallAppLink className="text-ink-soft underline underline-offset-4 hover:text-ink" />
+              <div className="space-y-2.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/50">Help</p>
+                <p className="text-white/80">Free EU shipping over €60</p>
+                <InstallAppLink className="text-white/80 underline underline-offset-4 hover:text-white" />
               </div>
             </div>
-            <p className="pb-8 text-center text-xs text-ink-soft">© {new Date().getFullYear()} Jasmine Crochet</p>
+            <div className="border-t border-white/10">
+              <p className="mx-auto max-w-6xl px-5 py-6 text-xs text-white/50">© {new Date().getFullYear()} Jasmine Crochet. All rights reserved.</p>
+            </div>
           </footer>
           <CartDrawer />
           <InstallPrompt />

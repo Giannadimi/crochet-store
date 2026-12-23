@@ -44,7 +44,7 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
 
       <div>
         <AvailabilityBadge product={product} />
-        <h1 className="mt-4 font-serif text-4xl leading-tight md:text-5xl">{product.name}</h1>
+        <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{product.name}</h1>
         <p className="mt-2 text-lg text-ink-soft">{product.tagline}</p>
         <p className="mt-5 text-2xl font-medium">{formatPrice(price)}</p>
 
@@ -65,7 +65,7 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
                   className="peer sr-only"
                 />
                 <span
-                  className="block h-9 w-9 rounded-full border border-ink/15 ring-offset-2 ring-offset-linen transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta"
+                  className="block h-9 w-9 rounded-full border border-ink/15 ring-offset-2 ring-offset-linen transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent"
                   style={{ backgroundColor: c.hex }}
                 />
                 <span className="sr-only">{c.name}</span>
@@ -89,7 +89,7 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
                     onChange={() => setSize(s)}
                     className="peer sr-only"
                   />
-                  <span className="block min-w-14 rounded-full border border-oat-dark px-4 py-2 text-center text-sm transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-linen peer-focus-visible:ring-2 peer-focus-visible:ring-terracotta">
+                  <span className="block min-w-14 rounded-full border border-oat-dark px-4 py-2 text-center text-sm transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-linen peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {s.label}
                     {s.priceDeltaCents ? <span className="ml-1 opacity-70">+{formatPrice(s.priceDeltaCents)}</span> : null}
                   </span>

@@ -23,14 +23,14 @@ export async function sendOrderConfirmation(order: OrderDetails): Promise<void> 
     .join("");
 
   const html = `
-  <div style="font-family:Georgia,serif;background:#f7f1e6;padding:32px;color:#2e241d">
-    <h1 style="font-weight:normal;margin:0 0 8px">Thank you${order.customerName ? `, ${esc(order.customerName.split(" ")[0])}` : ""}!</h1>
-    <p style="font-family:Arial,sans-serif;color:#75665a">Your order is confirmed. Made-to-order pieces ship once they're finished — we'll email tracking when yours leaves the studio.</p>
-    <table style="width:100%;font-family:Arial,sans-serif;font-size:14px;border-top:1px solid #e3d6bf;margin-top:16px">${rows}
-      <tr><td style="padding:6px 0;color:#75665a">Shipping</td><td style="text-align:right;color:#75665a">${formatPrice(order.amountShippingCents)}</td></tr>
+  <div style="font-family:Arial,Helvetica,sans-serif;background:#fffbf5;padding:32px;color:#0a3d2c">
+    <h1 style="font-weight:700;letter-spacing:-0.5px;margin:0 0 8px;color:#0a3d2c">Thank you${order.customerName ? `, ${esc(order.customerName.split(" ")[0])}` : ""}!</h1>
+    <p style="font-family:Arial,sans-serif;color:#55705f">Your order is confirmed. Made-to-order pieces ship once they're finished — we'll email tracking when yours leaves the studio.</p>
+    <table style="width:100%;font-family:Arial,sans-serif;font-size:14px;border-top:1px solid #eee7ee;margin-top:16px">${rows}
+      <tr><td style="padding:6px 0;color:#55705f">Shipping</td><td style="text-align:right;color:#55705f">${formatPrice(order.amountShippingCents)}</td></tr>
       <tr><td style="padding:8px 0;font-weight:bold">Total</td><td style="text-align:right;font-weight:bold">${formatPrice(order.amountTotalCents)}</td></tr>
     </table>
-    <p style="font-family:Arial,sans-serif;font-size:12px;color:#75665a;margin-top:24px">Order reference: ${esc(order.sessionId.slice(-10))}</p>
+    <p style="font-family:Arial,sans-serif;font-size:12px;color:#55705f;margin-top:24px">Order reference: ${esc(order.sessionId.slice(-10))}</p>
   </div>`;
 
   const res = await fetch("https://api.resend.com/emails", {

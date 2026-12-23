@@ -95,7 +95,7 @@ export function CartDrawer() {
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-linen shadow-2xl transition-transform duration-300 ease-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <header className="flex items-center justify-between border-b border-oat px-6 py-5">
-          <h2 id="cart-title" className="font-serif text-2xl">
+          <h2 id="cart-title" className="font-display text-2xl">
             Your basket <span className="text-base text-ink-soft">({itemCount})</span>
           </h2>
           <button ref={closeRef} onClick={close} className="rounded-full p-2 hover:bg-oat/60" aria-label="Close cart">
@@ -116,13 +116,13 @@ export function CartDrawer() {
             )}
           </p>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-oat" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free shipping">
-            <div className="h-full rounded-full bg-terracotta transition-[width] duration-500" style={{ width: `${progress}%` }} />
+            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-            <p className="font-serif text-xl">Your basket is empty</p>
+            <p className="font-display text-xl">Your basket is empty</p>
             <p className="text-sm text-ink-soft">Every piece is hooked by hand in small batches.</p>
             <button onClick={close} className="btn-secondary">Keep browsing</button>
           </div>
@@ -189,7 +189,7 @@ export function CartDrawer() {
             </div>
             <p className="text-xs text-ink-soft">Shipping and any discount codes are applied at checkout.</p>
             {error && (
-              <p role="alert" className="rounded-lg bg-terracotta/10 px-3 py-2 text-sm text-terracotta-dark">
+              <p role="alert" className="rounded-lg bg-accent/10 px-3 py-2 text-sm text-accent-dark">
                 {error}
               </p>
             )}

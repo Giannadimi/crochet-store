@@ -64,7 +64,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="mb-6 font-serif text-3xl">You might also like</h2>
+          <h2 className="mb-6 font-display text-3xl">You might also like</h2>
           <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
             {related.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
