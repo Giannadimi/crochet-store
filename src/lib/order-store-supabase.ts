@@ -1,17 +1,64 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import type { OrderStore } from "@/lib/orders";
+import { applyFulfillment, type OrderStore, type StoredOrder } from "@/lib/orders";
 
 /**
  * Supabase-backed order store. Uses the service-role key, so it must only ever
  * run on the server. Tables have RLS enabled with no policies, which means the
  * public anon key cannot read or write them.
- * Schema: supabase/migrations/0001_orders.sql
+ * Schema: supabase/migrations/0001_orders.sql + 0002_order_tracking.sql
  */
+
+interface OrderRow {
+  session_id: string;
+  tracking_token: string | null;
+  status: StoredOrder["status"];
+  stage: StoredOrder["stage"];
+  stage_history: StoredOrder["stageHistory"] | null;
+  tracking_url: string | null;
+  paid_at: string | null;
+  email: string | null;
+  customer_name: string | null;
+  amount_total_cents: number;
+  amount_shipping_cents: number;
+  currency: string;
+  shipping_address: StoredOrder["shippingAddress"];
+  lines: StoredOrder["lines"];
+  created_at: string;
+  updated_at: string;
+}
+
+function fromRow(r: OrderRow): StoredOrder {
+  return {
+    sessionId: r.session_id,
+    trackingToken: r.tracking_token ?? "",
+    status: r.status,
+    stage: r.stage ?? "received",
+    stageHistory: r.stage_history ?? [],
+    trackingUrl: r.tracking_url,
+    paidAt: r.paid_at,
+    email: r.email,
+    customerName: r.customer_name,
+    amountTotalCents: r.amount_total_cents,
+    amountShippingCents: r.amount_shipping_cents,
+    currency: r.currency,
+    shippingAddress: r.shipping_address,
+    lines: r.lines,
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
 export function supabaseStore(): OrderStore {
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  async function getOrder(sessionId: string) {
+    const { data, error } = await db.from("orders").select("*").eq("session_id", sessionId).maybeSingle();
+    if (error) throw error;
+    return data ? fromRow(data as OrderRow) : null;
+  }
 
   return {
     async claimEvent(id, type) {
@@ -27,11 +74,12 @@ export function supabaseStore(): OrderStore {
     },
 
     async saveOrder(d) {
-      // `status` is deliberately omitted: new rows get the column default
-      // ('pending_payment'); existing rows keep their status.
+      // status / stage are deliberately omitted: new rows get the column defaults,
+      // existing rows keep theirs.
       const { error } = await db.from("orders").upsert(
         {
           session_id: d.sessionId,
+          tracking_token: d.trackingToken,
           email: d.email,
           customer_name: d.customerName,
           amount_total_cents: d.amountTotalCents,
@@ -47,16 +95,61 @@ export function supabaseStore(): OrderStore {
     },
 
     async transitionStatus(sessionId, to) {
+      const now = new Date().toISOString();
+      const patch: Record<string, unknown> = { status: to, updated_at: now };
+      if (to === "paid") {
+        patch.paid_at = now;
+        patch.stage = "received";
+        patch.stage_history = [{ stage: "received", at: now }];
+      }
       // Single conditional UPDATE = atomic; only one concurrent caller gets a row back.
       const { data, error } = await db
         .from("orders")
-        .update({ status: to, updated_at: new Date().toISOString() })
+        .update(patch)
         .eq("session_id", sessionId)
         .neq("status", to)
         .neq("status", "paid")
         .select("session_id");
       if (error) throw error;
       return (data?.length ?? 0) > 0;
+    },
+
+    getOrder,
+
+    async getOrderByToken(token) {
+      if (!token) return null;
+      const { data, error } = await db.from("orders").select("*").eq("tracking_token", token).maybeSingle();
+      if (error) throw error;
+      return data ? fromRow(data as OrderRow) : null;
+    },
+
+    async listOrders(limit = 100) {
+      const { data, error } = await db
+        .from("orders")
+        .select("*")
+        .neq("status", "payment_failed")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw error;
+      return (data as OrderRow[]).map(fromRow);
+    },
+
+    async updateFulfillment(sessionId, update) {
+      // Read-modify-write is fine here: only the maker edits fulfilment, one order at a time.
+      const order = await getOrder(sessionId);
+      if (!order || order.status !== "paid") return null;
+      const result = applyFulfillment(order, update);
+      const { error } = await db
+        .from("orders")
+        .update({
+          stage: result.order.stage,
+          stage_history: result.order.stageHistory,
+          tracking_url: result.order.trackingUrl,
+          updated_at: result.order.updatedAt,
+        })
+        .eq("session_id", sessionId);
+      if (error) throw error;
+      return result;
     },
   };
 }

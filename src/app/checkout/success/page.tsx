@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { formatPrice } from "@/lib/format";
 import { ClearCartOnMount } from "@/components/ClearCartOnMount";
+import { trackingToken } from "@/lib/tracking";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -81,9 +82,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
       </div>
 
       <p className="mt-6 text-sm text-ink-soft">
-        Made-to-order pieces ship once they&apos;re finished — we&apos;ll email tracking as soon as yours leaves the studio.
+        Made-to-order pieces ship once they&apos;re finished. Your order page shows each step, and we&apos;ll email you as it moves along.
       </p>
-      <Link href="/" className="btn-secondary mt-8">Continue shopping</Link>
+      <div className="mt-8 flex flex-wrap gap-3">
+        {/* Same HMAC token the webhook stores, so the link works as soon as the order is recorded. */}
+        <Link href={`/orders/${trackingToken(session.id)}`} className="btn-primary">Track your order</Link>
+        <Link href="/" className="btn-secondary">Continue shopping</Link>
+      </div>
     </div>
   );
 }

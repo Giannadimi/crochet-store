@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { orders, type OrderDetails, type OrderLine, type OrderStatus } from "@/lib/orders";
 import { sendOrderConfirmation } from "@/lib/email";
+import { trackingToken } from "@/lib/tracking";
 
 // Signature verification needs the exact raw bytes and Node's crypto.
 export const runtime = "nodejs";
@@ -91,6 +92,7 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
 
   const details: OrderDetails = {
     sessionId: session.id,
+    trackingToken: trackingToken(session.id),
     email: session.customer_details?.email ?? null,
     customerName: shipping?.name ?? session.customer_details?.name ?? null,
     amountTotalCents: session.amount_total ?? 0,

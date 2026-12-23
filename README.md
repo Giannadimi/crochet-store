@@ -58,6 +58,21 @@ public/icons/                      # 192, 512, maskable 512, apple-touch-icon (n
 supabase/migrations/0001_orders.sql
 ```
 
+## Order tracker & studio
+
+Every paid order gets a private page at `/orders/<token>`, linked from the thank-you page and the
+confirmation email. It shows each step (Order received → On the hook → Finishing & packing → Shipped
+→ Delivered), the expected ship date, notes from the maker and the carrier tracking link.
+Ready-to-ship orders skip "On the hook".
+
+Update orders in the studio at `/admin`:
+
+1. Set `ADMIN_PASSWORD` (long and random) and `ORDER_LINK_SECRET` (`openssl rand -base64 32`).
+   Set `ORDER_LINK_SECRET` once and don't change it, because changing it breaks links already emailed.
+2. In production, also run `supabase/migrations/0002_order_tracking.sql`.
+3. Open `/admin`, sign in, pick an order, choose its stage and optionally add a note or tracking link.
+   With "Email the customer" ticked (and Resend configured), they get an update email.
+
 ## Testing webhooks locally
 
 ```bash

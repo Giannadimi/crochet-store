@@ -1,7 +1,7 @@
 /* Jasmine Crochet service worker — offline fallback + static asset caching.
  * Bump VERSION when you change this file's caching logic or the precache list.
  */
-const VERSION = "v4";
+const VERSION = "v5";
 const PAGES = `jc-pages-${VERSION}`;
 const ASSETS = `jc-assets-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -52,8 +52,9 @@ self.addEventListener("fetch", (event) => {
         try {
           const preload = await event.preloadResponse;
           const response = preload || (await fetch(request));
-          // Don't cache order confirmation pages (personal data).
-          if (response.ok && !url.pathname.startsWith("/checkout")) {
+          // Don't cache pages with personal data (confirmation, order tracker, studio).
+          const isPrivate = ["/checkout", "/orders", "/admin"].some((p) => url.pathname.startsWith(p));
+          if (response.ok && !isPrivate) {
             const cache = await caches.open(PAGES);
             cache.put(request, response.clone());
           }
