@@ -57,6 +57,8 @@ export interface Product {
   colors: ColorSwatch[];
   sizes: SizeOption[];
   availability: Availability;
+  /** Roughly how long one piece takes to crochet by hand, in hours. Shown to customers. */
+  hoursToMake: number;
   /**
    * Ready to ship: units on the shelf.
    * Made to order: how many the maker can take on per order right now.
@@ -120,6 +122,7 @@ export const products: Product[] = [
     colors: [C.terracotta, C.sage, C.butter, C.rose],
     sizes: ONE_SIZE,
     availability: { type: "ready-to-ship", shipsWithinDays: 2 },
+    hoursToMake: 1,
     stock: 40,
     maxPerOrder: 10,
   },
@@ -139,6 +142,7 @@ export const products: Product[] = [
     colors: [C.strawberry, C.butter, C.cream],
     sizes: ONE_SIZE,
     availability: { type: "ready-to-ship", shipsWithinDays: 2 },
+    hoursToMake: 1.5,
     stock: 18,
     maxPerOrder: 6,
   },
@@ -160,6 +164,7 @@ export const products: Product[] = [
       { id: "xl", label: "XL", fit: "Extra volume", priceDeltaCents: 200 },
     ],
     availability: { type: "ready-to-ship", shipsWithinDays: 2 },
+    hoursToMake: 1,
     stock: 25,
     maxPerOrder: 8,
     featured: true,
@@ -180,6 +185,7 @@ export const products: Product[] = [
     colors: [C.terracotta, C.oat, C.sage, C.denim],
     sizes: [{ id: "set-of-4", label: "Set of 4" }],
     availability: { type: "ready-to-ship", shipsWithinDays: 3 },
+    hoursToMake: 4,
     stock: 10,
     maxPerOrder: 4,
   },
@@ -201,6 +207,7 @@ export const products: Product[] = [
       { id: "m-l", label: "M/L", fit: "Head 56–59 cm" },
     ],
     availability: { type: "made-to-order", minDays: 5, maxDays: 7 },
+    hoursToMake: 4,
     stock: 6,
     maxPerOrder: 3,
   },
@@ -222,6 +229,7 @@ export const products: Product[] = [
       { id: "large", label: "Large", fit: "18 × 18 cm", priceDeltaCents: 600 },
     ],
     availability: { type: "made-to-order", minDays: 4, maxDays: 6 },
+    hoursToMake: 5,
     stock: 8,
     maxPerOrder: 3,
     featured: true,
@@ -246,6 +254,7 @@ export const products: Product[] = [
       { id: "m-l", label: "M/L", fit: "Head 57–59 cm" },
     ],
     availability: { type: "ready-to-ship", shipsWithinDays: 2 },
+    hoursToMake: 7,
     stock: 7,
     maxPerOrder: 2,
     featured: true,
@@ -271,6 +280,7 @@ export const products: Product[] = [
       { id: "xl", label: "XL", fit: "Bust 101–108 cm", priceDeltaCents: 600 },
     ],
     availability: { type: "made-to-order", minDays: 10, maxDays: 14 },
+    hoursToMake: 10,
     stock: 4,
     maxPerOrder: 2,
     featured: true,
@@ -291,6 +301,7 @@ export const products: Product[] = [
     colors: [C.rose, C.oat, C.plum],
     sizes: ONE_SIZE,
     availability: { type: "ready-to-ship", shipsWithinDays: 3 },
+    hoursToMake: 12,
     stock: 3,
     maxPerOrder: 1,
   },
@@ -314,6 +325,7 @@ export const products: Product[] = [
       { id: "xl", label: "XL", fit: "Bust up to 116 cm, relaxed fit", priceDeltaCents: 800 },
     ],
     availability: { type: "made-to-order", minDays: 18, maxDays: 24 },
+    hoursToMake: 28,
     stock: 2,
     maxPerOrder: 1,
     featured: true,
@@ -336,6 +348,7 @@ export const products: Product[] = [
       { id: "l-xl", label: "L/XL", fit: "Bust up to 112 cm, oversized" },
     ],
     availability: { type: "made-to-order", minDays: 21, maxDays: 28 },
+    hoursToMake: 22,
     stock: 2,
     maxPerOrder: 1,
   },
@@ -384,4 +397,11 @@ export function availabilityLabel(a: Availability): string {
 /** Stable key for a cart line: one product + colour + size. */
 export function lineKey(productId: string, colorId: string, sizeId: string): string {
   return `${productId}:${colorId}:${sizeId}`;
+}
+
+/** Customer-facing wording for the making time, e.g. "about 9 hours". */
+export function hoursLabel(hours: number): string {
+  if (hours < 1) return "under an hour";
+  if (hours === 1) return "about 1 hour";
+  return `about ${hours % 1 ? hours.toFixed(1) : hours} hours`;
 }

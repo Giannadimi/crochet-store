@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductArt } from "@/components/ProductArt";
 import { AvailabilityBadge, StockNote } from "@/components/AvailabilityBadge";
-import { unitPriceCents, type Product } from "@/lib/products";
+import { hoursLabel, unitPriceCents, type Product } from "@/lib/products";
+import { ClockIcon } from "@/components/ClockIcon";
 import { formatPrice } from "@/lib/format";
 
 export function ProductDetail({ product, initialColorId }: { product: Product; initialColorId?: string }) {
@@ -47,6 +48,21 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
         <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{product.name}</h1>
         <p className="mt-2 text-lg text-ink-soft">{product.tagline}</p>
         <p className="mt-5 text-2xl font-medium">{formatPrice(price)}</p>
+
+        {/* The work behind the price: the clearest difference from mass-made knitwear. */}
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-pink/60 bg-pink/15 p-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white">
+            <ClockIcon className="h-5 w-5 text-magenta-deep" />
+          </span>
+          <div>
+            <p className="font-semibold">
+              {hoursLabel(product.hoursToMake).replace(/^./, (c) => c.toUpperCase())} of hand-crocheting
+            </p>
+            <p className="mt-0.5 text-sm text-ink-soft">
+              Every stitch is made by hand, never by machine, so no two pieces are exactly alike.
+            </p>
+          </div>
+        </div>
 
         {/* Colour */}
         <fieldset className="mt-8">
@@ -139,7 +155,7 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
             </summary>
             <p className="mt-3 text-sm leading-relaxed">
               {product.availability.type === "made-to-order"
-                ? `This piece is hooked by hand after you order. Please allow ${product.availability.minDays}–${product.availability.maxDays} days before it ships, plus 2–7 business days for tracked delivery.`
+                ? `This piece is crocheted by hand after you order (${hoursLabel(product.hoursToMake)} of work). Please allow ${product.availability.minDays}–${product.availability.maxDays} days before it ships, plus 2–7 business days for tracked delivery.`
                 : `Ready on the shelf — ships within ${product.availability.shipsWithinDays} business days by tracked post.`}{" "}
               Free shipping on orders over €60.
             </p>

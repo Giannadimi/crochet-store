@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ProductArt } from "@/components/ProductArt";
 import { AvailabilityBadge } from "@/components/AvailabilityBadge";
 import { lowestPriceCents, maxQuantity, type Product } from "@/lib/products";
+import { ClockIcon } from "@/components/ClockIcon";
 import { formatPrice } from "@/lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -27,6 +28,15 @@ export function ProductCard({ product }: { product: Product }) {
           className="absolute inset-0 m-auto h-[78%] w-[78%] transition duration-500 group-hover:scale-[1.04]"
         />
         <AvailabilityBadge product={product} className="absolute left-3 top-3 bg-linen/90!" />
+        {!soldOut && (
+          <span
+            className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-linen/90 px-2.5 py-1 text-[11px] font-medium text-ink"
+            title={`About ${product.hoursToMake} hours of hand-crocheting`}
+          >
+            <ClockIcon className="h-3.5 w-3.5 text-magenta-deep" />
+            {product.hoursToMake < 1 ? "<1" : product.hoursToMake} h by hand
+          </span>
+        )}
         {soldOut && (
           <span className="absolute inset-x-3 bottom-3 rounded-full bg-ink/80 py-1.5 text-center text-xs text-white">Sold out</span>
         )}
