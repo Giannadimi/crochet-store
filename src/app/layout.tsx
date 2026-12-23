@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, Outfit, Shrikhand } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
@@ -11,8 +11,12 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { siteUrl } from "@/lib/format";
 import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Fonts picked to echo the logos: Fraunces (soft, "wonky" 70s serif) for headings,
+// Shrikhand (retro swash script, like the wordmark) for highlighted words,
+// Outfit (geometric sans, like the stamp lettering) for everything else.
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["SOFT", "WONK", "opsz"] });
+const shrikhand = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--font-shrikhand", display: "swap" });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -50,7 +54,7 @@ window.addEventListener('beforeinstallprompt', function (e) {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${inter.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${shrikhand.variable} ${outfit.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: captureInstallPrompt }} />
       </head>

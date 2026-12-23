@@ -20,8 +20,9 @@
   --color-accent: #7a4ff0; /* deep lavender: buttons, badges, links (white text 5:1) */
   --color-accent-dark: #5a33c9;
 
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-script: var(--font-shrikhand), var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes rise {
@@ -39,14 +40,29 @@ body {
 }
 
 @layer base {
-  /* Headings: modern geometric sans, tight and confident. */
+  /* Headings: Fraunces with its soft, curvy 70s cuts switched on (echoes the wordmark). */
   .font-display {
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 100, "WONK" 1;
   }
-  /* Highlighted words are set in colour, not italics. */
+  /* Highlighted words in headings use the retro script, straight from the logo's feel. */
   em {
     font-style: normal;
+  }
+  .font-display em {
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-variation-settings: normal;
+    letter-spacing: 0;
+  }
+  /* Small labels: wide-tracked caps like the stamp lettering. */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
   }
 }
 
