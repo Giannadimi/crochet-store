@@ -57,7 +57,7 @@ export function stageInfo(stage: FulfillmentStage): StageInfo {
 }
 
 /** Latest expected ship date: payment date + the longest lead time in the order. */
-export function expectedShipBy(order: StoredOrder): Date | null {
+export function expectedShipBy(order: Pick<StoredOrder, "paidAt" | "lines">): Date | null {
   if (!order.paidAt) return null;
   const days = Math.max(
     0,

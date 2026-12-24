@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { orders, type OrderDetails, type OrderLine, type OrderStatus } from "@/lib/orders";
-import { sendOrderConfirmation } from "@/lib/email";
+import { sendNewOrderNotification, sendOrderConfirmation } from "@/lib/email";
 import { trackingToken } from "@/lib/tracking";
 
 // Signature verification needs the exact raw bytes and Node's crypto.
@@ -124,5 +124,10 @@ async function fulfil(order: OrderDetails) {
     await sendOrderConfirmation(order);
   } catch (err) {
     console.error(`[webhook] confirmation email failed for ${order.sessionId}`, err);
+  }
+  try {
+    await sendNewOrderNotification(order);
+  } catch (err) {
+    console.error(`[webhook] new-order email to the shop failed for ${order.sessionId}`, err);
   }
 }

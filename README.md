@@ -33,6 +33,7 @@ npm install -D typescript @types/node @types/react @types/react-dom tailwindcss 
 | `NEXT_PUBLIC_SITE_URL` | Base URL for success/cancel redirects, e.g. `https://shop.example.com` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Production order store (run `supabase/migrations/0001_orders.sql`) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional order-confirmation emails |
+| `ORDER_NOTIFY_EMAIL` | Where "New order" emails go (needs Resend set up); comma-separate several |
 
 Without Supabase, orders are written to `.data/orders.json`. That only works for local development.
 
