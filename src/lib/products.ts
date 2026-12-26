@@ -40,6 +40,19 @@ export type Availability =
   | { type: "ready-to-ship"; shipsWithinDays: number }
   | { type: "made-to-order"; minDays: number; maxDays: number };
 
+/** A product's texts in another language. Colours, sizes and fits are listed by id. */
+export interface ProductTexts {
+  name?: string;
+  tagline?: string;
+  description?: string;
+  fiber?: string;
+  care?: string[];
+  dimensions?: string;
+  colors?: Record<string, string>;
+  sizes?: Record<string, string>;
+  fits?: Record<string, string>;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -68,6 +81,8 @@ export interface Product {
   /** Photo URLs, main photo first. Falls back to an illustrated swatch when empty. */
   images?: string[];
   featured?: boolean;
+  /** Greek texts typed in the studio. See greekTexts() in lib/messages.ts. */
+  el?: ProductTexts;
   /** Hidden products can't be seen or bought, but past orders can still look them up. */
   hidden?: boolean;
 }
@@ -104,6 +119,7 @@ export function lowestPriceCents(product: Product): number {
   return Math.min(...product.sizes.map((s) => unitPriceCents(product, s)));
 }
 
+/** For the studio, which is in English. The shop uses the texts in src/messages. */
 export function availabilityLabel(a: Availability): string {
   return a.type === "ready-to-ship"
     ? "Ready to ship"
@@ -115,7 +131,7 @@ export function lineKey(productId: string, colorId: string, sizeId: string): str
   return `${productId}:${colorId}:${sizeId}`;
 }
 
-/** Customer-facing wording for the making time, e.g. "about 9 hours". */
+/** For the studio and the shop owner's emails, e.g. "about 9 hours". */
 export function hoursLabel(hours: number): string {
   if (hours < 1) return "under an hour";
   if (hours === 1) return "about 1 hour";

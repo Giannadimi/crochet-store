@@ -1,67 +1,64 @@
 import Image from "next/image";
 import Link from "next/link";
 import { InstallAppLink } from "@/components/InstallPrompt";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
-
-const COLUMNS = [
-  {
-    title: "Shop",
-    links: [
-      ["All products", "/#shop"],
-      ["Accessories", "/?category=accessories#shop"],
-      ["Wearables", "/?category=wearables#shop"],
-      ["Made to order", "/?category=made-to-order#shop"],
-    ],
-  },
-  {
-    title: "Help",
-    links: [
-      ["Shipping", "/help#shipping"],
-      ["Making times", "/help#making-times"],
-      ["Track your order", "/help#tracking"],
-      ["Payment", "/help#payment"],
-      ["Yarn care", "/help#care"],
-    ],
-  },
-] as const;
+import type { Lang } from "@/lib/i18n";
+import { i18nFor } from "@/lib/messages";
 
 const heading = "font-semibold";
 const list = "mt-4 space-y-2.5";
 const link = "underline-offset-4 hover:underline";
 
-export function Footer() {
+export function Footer({ lang }: { lang: Lang }) {
+  const { m, href } = i18nFor(lang);
+  const columns = [
+    {
+      title: m.footer.shopTitle,
+      links: [
+        [m.footer.allProducts, "/#shop"],
+        [m.nav.accessories, "/?category=accessories#shop"],
+        [m.nav.wearables, "/?category=wearables#shop"],
+        [m.nav.madeToOrder, "/?category=made-to-order#shop"],
+      ],
+    },
+    {
+      title: m.footer.helpTitle,
+      links: (["shipping", "making-times", "tracking", "payment", "care"] as const).map((id) => [m.help[id].title, `/help#${id}`]),
+    },
+  ];
   return (
-    <footer className="mt-16 bg-butter md:mt-20 in-[body:has([data-flush])]:mt-0 md:in-[body:has([data-flush])]:mt-0">
+    <footer className="mt-16 bg-butter in-[body:has([data-flush])]:mt-0 md:mt-20 md:in-[body:has([data-flush])]:mt-0">
       <div className="wrap">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 text-sm md:grid-cols-[1.6fr_1fr_1fr_1fr] md:py-14">
           <div className="col-span-2 md:col-span-1">
             {/* The stamp fills under half of its file, so the frame zooms in on it without cutting the text. */}
-            <Link href="/" className="block h-36 w-36 overflow-hidden" aria-label="Jasmine Crochet home">
+            <Link href={href("/")} className="block h-36 w-36 overflow-hidden" aria-label={m.nav.home}>
               <Image {...LOGOS.stampGreen} alt="" sizes="288px" className="h-full w-full scale-200" />
             </Link>
-            <p className="mt-3 max-w-60">Crochet clothes and accessories, handmade in small batches.</p>
+            <p className="mt-3 max-w-60">{m.footer.about}</p>
           </div>
-          {COLUMNS.map((c) => (
+          {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <h2 className={heading}>{c.title}</h2>
               <ul className={list}>
-                {c.links.map(([label, href]) => <li key={href}><Link href={href} className={link}>{label}</Link></li>)}
+                {c.links.map(([label, path]) => <li key={path}><Link href={href(path)} className={link}>{label}</Link></li>)}
               </ul>
             </nav>
           ))}
-          <nav aria-label="About">
-            <h2 className={heading}>About</h2>
+          <nav aria-label={m.footer.aboutTitle}>
+            <h2 className={heading}>{m.footer.aboutTitle}</h2>
             <ul className={list}>
-              <li><Link href="/#craft" className={link}>Our craft</Link></li>
-              <li><Link href="/help#contact" className={link}>Contact</Link></li>
+              <li><Link href={href("/#craft")} className={link}>{m.nav.craft}</Link></li>
+              <li><Link href={href("/help#contact")} className={link}>{m.footer.contact}</Link></li>
               <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={link}>Instagram</a></li>
-              <li><InstallAppLink className={link} /></li>
+              <li><InstallAppLink className={`${link} text-left`} /></li>
             </ul>
           </nav>
         </div>
-        <div className="flex flex-col gap-1 border-t border-ink/20 py-5 text-xs sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Jasmine Crochet</p>
-          <p>Secure payment by Stripe</p>
+        <div className="flex flex-col items-start gap-4 border-t border-ink/20 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Jasmine Crochet · {m.footer.secure}</p>
+          <LanguageSwitcher full />
         </div>
       </div>
     </footer>

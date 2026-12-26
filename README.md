@@ -44,12 +44,16 @@ src/
   app/
     api/checkout/route.ts          # Re-prices the cart server-side and creates the Checkout Session
     api/webhooks/stripe/route.ts   # Raw body + signature check, event.id idempotency, records orders
-    checkout/success/page.tsx      # Display only: fulfilment happens in the webhook
-    checkout/cancel/page.tsx
-    offline/page.tsx               # Service-worker offline fallback
-    products/[slug]/page.tsx
     manifest.ts                    # Web app manifest (/manifest.webmanifest)
-    layout.tsx, page.tsx, globals.css
+    admin/                         # The studio
+    [lang]/                        # Shop pages, once per language (see Languages)
+      layout.tsx, page.tsx, help/page.tsx, products/[slug]/page.tsx, orders/[token]/page.tsx
+      checkout/success/page.tsx    # Display only: fulfilment happens in the webhook
+      checkout/cancel/page.tsx
+      offline/page.tsx             # Service-worker offline fallback
+    globals.css
+  messages/en.json, el.json        # All shop texts
+  proxy.ts                         # Picks the language
   components/                      # CartProvider (localStorage), CartDrawer, InstallPrompt, ProductDetail, …
   lib/
     catalog.ts                     # Loads and saves products: the single source of truth for prices and stock
@@ -60,6 +64,21 @@ public/sw.js                       # Service worker (network-first pages, cache-
 public/icons/                      # 192, 512, maskable 512, apple-touch-icon (npm run icons)
 supabase/migrations/               # Run in order: orders, order tracking, products, stock, server access, staff
 ```
+
+## Languages
+
+English is at `/`, Greek at `/el`. All shop texts are in two files with the same keys:
+
+- `src/messages/en.json`
+- `src/messages/el.json`
+
+They also hold the texts of the starting products, the customer emails and the Stripe checkout. Keep
+`{placeholders}` as they are. A missing key fails the build. Products edited or added in the studio
+keep their texts there instead, in the English and Greek boxes of the product form; a Greek box left
+empty shows the English text.
+
+`src/proxy.ts` picks the language: a first visit follows the browser, and the switcher's choice is
+remembered in a cookie. The studio and the shop owner's "new order" email are in English.
 
 ## Order tracker & studio
 

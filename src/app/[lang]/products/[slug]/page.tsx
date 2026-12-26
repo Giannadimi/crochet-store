@@ -6,35 +6,39 @@ import { ProductCard } from "@/components/ProductCard";
 import { getShopProducts } from "@/lib/catalog";
 import { lowestPriceCents, maxQuantity } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
+import type { Lang } from "@/lib/i18n";
+import { alternates, pageI18n } from "@/lib/messages";
 import { toneAt } from "@/lib/tones";
 
-type Params = Promise<{ slug: string }>;
+type Params = Promise<{ lang: string; slug: string }>;
 type Search = Promise<{ color?: string | string[] }>;
 
-const bySlug = async (slug: string) => (await getShopProducts()).find((p) => p.slug === slug);
+const bySlug = async (lang: Lang, slug: string) => (await getShopProducts(lang)).find((p) => p.slug === slug);
 
 export async function generateStaticParams() {
-  return (await getShopProducts()).map((p) => ({ slug: p.slug }));
+  return (await getShopProducts("en")).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const product = await bySlug((await params).slug);
+  const { lang } = await pageI18n(params);
+  const product = await bySlug(lang, (await params).slug);
   if (!product) return {};
   return {
     title: product.name,
     description: [product.tagline, product.fiber && `${product.fiber}.`].filter(Boolean).join(" ") || product.description.slice(0, 160),
     ...(product.images?.[0] ? { openGraph: { images: [product.images[0]] } } : {}),
-    alternates: { canonical: `/products/${product.slug}` },
+    alternates: alternates(lang, `/products/${product.slug}`),
   };
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const { lang, m, href } = await pageI18n(params);
   const { slug } = await params;
-  const product = await bySlug(slug);
+  const product = await bySlug(lang, slug);
   if (!product) notFound();
   const color = (await searchParams).color;
 
-  const all = await getShopProducts();
+  const all = await getShopProducts(lang);
   const tone = all.findIndex((p) => p.id === product.id);
   const related = all.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
 
@@ -56,7 +60,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           : product.availability.type === "made-to-order"
             ? "https://schema.org/PreOrder"
             : "https://schema.org/InStock",
-      url: `${siteUrl()}/products/${product.slug}`,
+      url: `${siteUrl()}${href(`/products/${product.slug}`)}`,
     },
   };
 
@@ -67,17 +71,17 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         initialColorId={typeof color === "string" ? color : undefined}
         tone={toneAt(tone)}
         breadcrumb={
-          <nav className="text-sm text-ink-soft" aria-label="Breadcrumb">
-            <Link href="/#shop" className="hover:underline">Shop</Link>
+          <nav className="text-sm text-ink-soft" aria-label={m.product.breadcrumb}>
+            <Link href={href("/#shop")} className="hover:underline">{m.product.shop}</Link>
             <span className="mx-2" aria-hidden>/</span>
-            <Link href={`/?category=${product.category}#shop`} className="capitalize hover:underline">{product.category}</Link>
+            <Link href={href(`/?category=${product.category}#shop`)} className="hover:underline">{m.nav[product.category]}</Link>
           </nav>
         }
       />
 
       {related.length > 0 && (
         <section className="wrap pt-14 md:pt-20">
-          <h2 className="title mb-6 md:mb-8">More like this</h2>
+          <h2 className="title mb-6 md:mb-8">{m.product.related}</h2>
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 lg:grid-cols-4">
             {related.map((p, i) => (
               <ProductCard key={p.id} product={p} tone={toneAt(tone + i + 1)} />

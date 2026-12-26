@@ -37,7 +37,7 @@ export function ProductPicture({
     <ProductArt
       kind={product.kind}
       color={color.hex}
-      label={decorative ? undefined : `${product.name} in ${color.name}`}
+      label={decorative ? undefined : `${product.name}, ${color.name}`}
       className={`absolute inset-0 h-full w-full ${artClassName} ${className}`}
     />
   );

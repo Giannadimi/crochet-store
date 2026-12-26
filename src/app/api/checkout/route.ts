@@ -5,7 +5,6 @@ import {
   FLAT_SHIPPING_CENTS,
   FREE_SHIPPING_THRESHOLD_CENTS,
   MAX_CART_LINES,
-  availabilityLabel,
   findProduct,
   getColor,
   getSize,
@@ -15,6 +14,8 @@ import {
 import { getAllProducts } from "@/lib/catalog";
 import { getStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/format";
+import { fmt, hasLang, localPath, type Lang, type Messages } from "@/lib/i18n";
+import { i18nFor, localizeProduct } from "@/lib/messages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,10 +35,10 @@ interface IncomingLine {
 }
 
 /** Parse untrusted JSON into cart lines. Only ids + quantity are accepted — never prices. */
-function parseLines(body: unknown): IncomingLine[] {
+function parseLines(body: unknown, m: Messages["checkout"]): IncomingLine[] {
   const items = (body as { items?: unknown })?.items;
-  if (!Array.isArray(items) || items.length === 0) throw new CartError("Your cart is empty.");
-  if (items.length > MAX_CART_LINES) throw new CartError("Too many items in one order.");
+  if (!Array.isArray(items) || items.length === 0) throw new CartError(m.empty);
+  if (items.length > MAX_CART_LINES) throw new CartError(m.tooMany);
 
   return items.map((raw) => {
     const r = raw as Record<string, unknown>;
@@ -50,7 +51,7 @@ function parseLines(body: unknown): IncomingLine[] {
       !Number.isInteger(quantity) ||
       quantity < 1
     ) {
-      throw new CartError("Invalid cart item.");
+      throw new CartError(m.invalid);
     }
     return { productId, colorId, sizeId, quantity };
   });
@@ -58,12 +59,18 @@ function parseLines(body: unknown): IncomingLine[] {
 
 export async function POST(req: Request) {
   let lines: IncomingLine[];
+  let lang: Lang = "en";
   try {
-    lines = parseLines(await req.json());
+    const body: unknown = await req.json();
+    const wanted = (body as { lang?: unknown } | null)?.lang;
+    if (hasLang(wanted)) lang = wanted;
+    lines = parseLines(body, i18nFor(lang).m.checkout);
   } catch (err) {
-    const message = err instanceof CartError ? err.message : "Invalid request.";
+    const message = err instanceof CartError ? err.message : i18nFor(lang).m.checkout.invalid;
     return NextResponse.json({ error: message }, { status: 400 });
   }
+
+  const { m, availability } = i18nFor(lang);
 
   // Re-price and validate every line against the server-side catalog.
   const perProductQty = new Map<string, number>();
@@ -73,21 +80,21 @@ export async function POST(req: Request) {
 
   try {
     // Always read the latest prices and stock, never a cached copy.
-    const catalog = await getAllProducts();
+    const catalog = (await getAllProducts()).map((p) => localizeProduct(p, lang));
     for (const line of lines) {
       const product = findProduct(catalog, line.productId);
-      if (!product || product.hidden) throw new CartError("An item in your cart is no longer available.");
+      if (!product || product.hidden) throw new CartError(m.checkout.gone);
       const color = getColor(product, line.colorId);
       const size = getSize(product, line.sizeId);
-      if (!color || !size) throw new CartError(`Please re-select options for ${product.name}.`);
+      if (!color || !size) throw new CartError(fmt(m.checkout.reselect, { name: product.name }));
 
       const total = (perProductQty.get(product.id) ?? 0) + line.quantity;
       const limit = maxQuantity(product);
       if (total > limit) {
         throw new CartError(
           limit === 0
-            ? `${product.name} is sold out.`
-            : `You can order at most ${limit} × ${product.name}.`,
+            ? fmt(m.checkout.soldOut, { name: product.name })
+            : fmt(m.checkout.limit, { n: limit, name: product.name }),
         );
       }
       perProductQty.set(product.id, total);
@@ -106,7 +113,7 @@ export async function POST(req: Request) {
           unit_amount: unit,
           product_data: {
             name: product.name,
-            description: `${variant} — ${availabilityLabel(product.availability)}`,
+            description: `${variant} — ${availability(product.availability)}`,
             // Read back in the webhook to know exactly what to make/ship.
             metadata: { productId: product.id, colorId: color.id, sizeId: size.id },
           },
@@ -126,14 +133,15 @@ export async function POST(req: Request) {
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
       line_items: lineItems,
-      success_url: `${base}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/checkout/cancel`,
+      locale: lang,
+      success_url: `${base}${localPath(lang, "/checkout/success")}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${base}${localPath(lang, "/checkout/cancel")}`,
       shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
       shipping_options: [
         {
           shipping_rate_data: {
             type: "fixed_amount",
-            display_name: freeShipping ? "Free tracked shipping" : "Tracked shipping",
+            display_name: freeShipping ? m.checkout.freeShipping : m.checkout.shipping,
             fixed_amount: { amount: freeShipping ? 0 : FLAT_SHIPPING_CENTS, currency: CURRENCY },
             delivery_estimate: {
               minimum: { unit: "business_day", value: longestLeadTime + 2 },
@@ -147,7 +155,8 @@ export async function POST(req: Request) {
       allow_promotion_codes: true,
       // Sessions hold no stock; expire unpaid ones after 30 minutes.
       expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
-      metadata: { source: "pwa-storefront" },
+      // The language is read back for the emails.
+      metadata: { source: "pwa-storefront", lang },
     });
 
     if (!session.url) throw new Error("Stripe did not return a Checkout URL");
@@ -155,7 +164,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("[checkout] failed to create session", err);
     return NextResponse.json(
-      { error: "We couldn't start checkout. Please try again in a moment." },
+      { error: m.checkout.failed },
       { status: 502 },
     );
   }

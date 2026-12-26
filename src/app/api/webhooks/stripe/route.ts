@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { orders, type OrderDetails, type OrderLine, type OrderStatus } from "@/lib/orders";
-import { takeOrderStock } from "@/lib/catalog";
+import { getAllProducts, takeOrderStock } from "@/lib/catalog";
+import type { Lang } from "@/lib/i18n";
+import { findProduct } from "@/lib/products";
 import { sendNewOrderNotification, sendOrderConfirmation } from "@/lib/email";
 import { trackingToken } from "@/lib/tracking";
 
@@ -73,6 +75,8 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
     expand: ["line_items.data.price.product"],
   });
 
+  // The studio is in English, so orders keep the English product names whatever language was used.
+  const catalog = await getAllProducts().catch(() => []);
   const lines: OrderLine[] = (session.line_items?.data ?? []).map((li) => {
     const product = li.price?.product;
     const meta =
@@ -83,7 +87,7 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
       productId: meta.productId ?? "unknown",
       colorId: meta.colorId ?? "unknown",
       sizeId: meta.sizeId ?? "unknown",
-      name: li.description ?? "Item",
+      name: findProduct(catalog, meta.productId ?? "")?.name ?? li.description ?? "Item",
       quantity: li.quantity ?? 1,
       unitAmountCents: li.price?.unit_amount ?? 0,
     };
@@ -111,10 +115,10 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
   // Atomic transition: only one delivery (completed vs async_payment_succeeded,
   // or concurrent retries) wins, so fulfilment runs exactly once.
   const transitioned = await store.transitionStatus(session.id, status);
-  if (transitioned && status === "paid") await fulfil(details);
+  if (transitioned && status === "paid") await fulfil(details, session.metadata?.lang === "el" ? "el" : "en");
 }
 
-async function fulfil(order: OrderDetails) {
+async function fulfil(order: OrderDetails, lang: Lang) {
   console.info(
     `[webhook] order ${order.sessionId} paid:`,
     order.lines.map((l) => `${l.quantity}x ${l.productId}/${l.colorId}/${l.sizeId}`).join(", "),
@@ -125,7 +129,7 @@ async function fulfil(order: OrderDetails) {
   // Show the new stock in the shop straight away.
   revalidatePath("/", "layout");
   try {
-    await sendOrderConfirmation(order);
+    await sendOrderConfirmation(order, lang);
   } catch (err) {
     console.error(`[webhook] confirmation email failed for ${order.sessionId}`, err);
   }

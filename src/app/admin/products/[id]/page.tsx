@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/admin-auth";
 import { getAllProducts } from "@/lib/catalog";
+import { greekTexts } from "@/lib/messages";
 import { toDraft } from "@/lib/product-draft";
 import { ProductForm } from "../ProductForm";
 
@@ -32,7 +33,7 @@ export default async function EditProductPage({ params, searchParams }: Props) {
       <ProductForm
         key={JSON.stringify(product)}
         id={product.id}
-        initial={toDraft(product)}
+        initial={toDraft({ ...product, el: greekTexts(product) })}
         notice={saved ? `${saved === "new" ? "Product added." : "Saved."} ${where}` : null}
       />
     </div>

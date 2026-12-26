@@ -54,7 +54,7 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
   const fileInput = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<ProductDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
-  function text(key: "name" | "price" | "tagline" | "fiber" | "dimensions" | "shipsWithinDays" | "minDays" | "maxDays" | "hoursToMake" | "stock" | "maxPerOrder") {
+  function text(key: "name" | "price" | "tagline" | "fiber" | "dimensions" | "shipsWithinDays" | "minDays" | "maxDays" | "hoursToMake" | "stock" | "maxPerOrder" | "nameEl" | "taglineEl" | "fiberEl" | "dimensionsEl") {
     return { name: key, value: draft[key], onChange: (e: { target: { value: string } }) => set({ [key]: e.target.value }), className: INPUT };
   }
 
@@ -164,31 +164,33 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
         </Field>
       </Card>
 
-      <Card title="Colours">
+      <Card title="Colours" intro="The second box is the Greek name.">
         {draft.colors.map((c, i) => {
           const update = (patch: Partial<typeof c>) => set({ colors: draft.colors.map((x, n) => (n === i ? { ...x, ...patch } : x)) });
           return (
             <div key={i} className="flex items-center gap-3">
               <input type="color" aria-label={`Colour ${i + 1}`} value={c.hex} onChange={(e) => update({ hex: e.target.value })} className="h-11 w-14 shrink-0 cursor-pointer rounded-xl border border-oat-dark bg-white p-1" />
               <input aria-label={`Colour ${i + 1} name`} placeholder="Name, e.g. Sage" required maxLength={40} value={c.name} onChange={(e) => update({ name: e.target.value })} className={`${INPUT} mt-0! min-w-0`} />
+              <input lang="el" aria-label={`Colour ${i + 1} name in Greek`} placeholder="Ελληνικά" maxLength={40} value={c.nameEl} onChange={(e) => update({ nameEl: e.target.value })} className={`${INPUT} mt-0! min-w-0`} />
               <button type="button" aria-label={`Remove colour ${i + 1}`} disabled={draft.colors.length === 1} onClick={() => set({ colors: draft.colors.filter((_, n) => n !== i) })} className="shrink-0 text-sm text-ink-soft hover:underline disabled:opacity-40">
                 Remove
               </button>
             </div>
           );
         })}
-        <button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => set({ colors: [...draft.colors, { id: "", name: "", hex: "#ffa2dc" }] })}>
+        <button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => set({ colors: [...draft.colors, { id: "", name: "", nameEl: "", hex: "#ffa2dc" }] })}>
           + Add a colour
         </button>
       </Card>
 
-      <Card title="Sizes" intro="Leave this empty if it comes in one size.">
+      <Card title="Sizes" intro="Leave this empty if it comes in one size. The Greek box is for the fit.">
         {draft.sizes.map((s, i) => {
           const update = (patch: Partial<typeof s>) => set({ sizes: draft.sizes.map((x, n) => (n === i ? { ...x, ...patch } : x)) });
           return (
-            <div key={i} className="grid grid-cols-2 items-center gap-3 border-b border-oat pb-4 sm:grid-cols-[1fr_2fr_1fr_auto] sm:border-0 sm:pb-0">
+            <div key={i} className="grid grid-cols-2 items-center gap-3 border-b border-oat pb-4 sm:grid-cols-[1fr_2fr_2fr_1fr_auto] sm:border-0 sm:pb-0">
               <input aria-label={`Size ${i + 1} name`} placeholder="Size, e.g. M" required maxLength={30} value={s.label} onChange={(e) => update({ label: e.target.value })} className={`${INPUT} mt-0!`} />
               <input aria-label={`Size ${i + 1} fit`} placeholder="Fit, e.g. Bust 87–92 cm" maxLength={80} value={s.fit} onChange={(e) => update({ fit: e.target.value })} className={`${INPUT} mt-0!`} />
+              <input lang="el" aria-label={`Size ${i + 1} fit in Greek`} placeholder="Ελληνικά" maxLength={80} value={s.fitEl} onChange={(e) => update({ fitEl: e.target.value })} className={`${INPUT} mt-0!`} />
               <input aria-label={`Size ${i + 1} extra price in €`} placeholder="Extra €" inputMode="decimal" value={s.extra} onChange={(e) => update({ extra: e.target.value })} className={`${INPUT} mt-0!`} />
               <button type="button" aria-label={`Remove size ${i + 1}`} onClick={() => set({ sizes: draft.sizes.filter((_, n) => n !== i) })} className="text-sm text-ink-soft hover:underline">
                 Remove
@@ -196,7 +198,7 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
             </div>
           );
         })}
-        <button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => set({ sizes: [...draft.sizes, { id: "", label: "", fit: "", extra: "" }] })}>
+        <button type="button" className="text-sm font-medium text-accent hover:underline" onClick={() => set({ sizes: [...draft.sizes, { id: "", label: "", fit: "", fitEl: "", extra: "" }] })}>
           + Add a size
         </button>
       </Card>
@@ -235,6 +237,21 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
         <Field label="Care" hint="one instruction per line">
           <textarea className={INPUT} name="care" rows={3} maxLength={1500} value={draft.care} onChange={(e) => set({ care: e.target.value })} />
         </Field>
+      </Card>
+
+      <Card title="Greek texts" intro="For the Greek version of the shop. Anything you leave empty shows in English there.">
+        <div lang="el" className="space-y-5">
+          <Field label="Name in Greek"><input {...text("nameEl")} maxLength={80} /></Field>
+          <Field label="Short line in Greek"><input {...text("taglineEl")} maxLength={120} /></Field>
+          <Field label="Description in Greek">
+            <textarea className={INPUT} name="descriptionEl" rows={5} maxLength={3000} value={draft.descriptionEl} onChange={(e) => set({ descriptionEl: e.target.value })} />
+          </Field>
+          <Field label="Yarn in Greek"><input {...text("fiberEl")} maxLength={160} /></Field>
+          <Field label="Measurements in Greek"><input {...text("dimensionsEl")} maxLength={120} /></Field>
+          <Field label="Care in Greek" hint="one instruction per line">
+            <textarea className={INPUT} name="careEl" rows={3} maxLength={1500} value={draft.careEl} onChange={(e) => set({ careEl: e.target.value })} />
+          </Field>
+        </div>
       </Card>
 
       <label className="flex items-center gap-3 rounded-3xl border border-oat bg-white p-6 text-sm font-medium">

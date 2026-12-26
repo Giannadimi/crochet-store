@@ -2,10 +2,10 @@ import type { ColorSwatch, Product } from "@/lib/products";
 
 /** Brand colour blocks. `bg` is the block, `soft` a flower printed on it, `text` readable on top. */
 export const TONES = [
-  { id: "pink", name: "Pink", bg: "#ffa2dc", soft: "#ffb9e5", text: "#0a3d2c", outline: "#936fff", petals: "#ffdd9f" },
-  { id: "lilac", name: "Lilac", bg: "#b9a2ff", soft: "#c9b7ff", text: "#0a3d2c", outline: "#ffdd9f", petals: "#f345ff" },
-  { id: "butter", name: "Butter", bg: "#ffdd9f", soft: "#ffe8bd", text: "#0a3d2c", outline: "#006a47", petals: "#ffa2dc" },
-  { id: "green", name: "Green", bg: "#006a47", soft: "#0b7a55", text: "#ffffff", outline: "#ffa2dc", petals: "#ffdd9f" },
+  { id: "pink", bg: "#ffa2dc", soft: "#ffb9e5", text: "#0a3d2c", outline: "#936fff", petals: "#ffdd9f" },
+  { id: "lilac", bg: "#b9a2ff", soft: "#c9b7ff", text: "#0a3d2c", outline: "#ffdd9f", petals: "#f345ff" },
+  { id: "butter", bg: "#ffdd9f", soft: "#ffe8bd", text: "#0a3d2c", outline: "#006a47", petals: "#ffa2dc" },
+  { id: "green", bg: "#006a47", soft: "#0b7a55", text: "#ffffff", outline: "#ffa2dc", petals: "#ffdd9f" },
 ] as const;
 
 export type Tone = (typeof TONES)[number];

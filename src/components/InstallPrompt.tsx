@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useI18n } from "@/components/I18nProvider";
+import { Rich } from "@/components/Rich";
 
 /** Chromium-only event; not in lib.dom.d.ts. */
 interface BeforeInstallPromptEvent extends Event {
@@ -38,6 +40,7 @@ function recentlyDismissed() {
 }
 
 export function InstallPrompt() {
+  const { m } = useI18n();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [mode, setMode] = useState<"hidden" | "native" | "ios">("hidden");
 
@@ -104,27 +107,34 @@ export function InstallPrompt() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 rounded-xl" />
         <div className="flex-1">
-          <p id="install-title" className="font-medium">Get the Jasmine Crochet app</p>
+          <p id="install-title" className="font-medium">{m.install.title}</p>
           {mode === "native" ? (
-            <p className="text-sm text-ink-soft">Install for faster browsing, your basket on your home screen, and offline access.</p>
+            <p className="text-sm text-ink-soft">{m.install.text}</p>
           ) : (
             <p className="text-sm text-ink-soft">
-              Tap{" "}
-              <svg viewBox="0 0 24 24" className="inline h-4 w-4 -translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Share">
-                <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-              </svg>{" "}
-              <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+              <Rich
+                text={m.install.ios}
+                vars={{
+                  icon: (
+                    <svg viewBox="0 0 24 24" className="inline h-4 w-4 -translate-y-0.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                      <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                    </svg>
+                  ),
+                  share: <strong>{m.install.share}</strong>,
+                  add: <strong>{m.install.add}</strong>,
+                }}
+              />
             </p>
           )}
         </div>
-        <button onClick={dismiss} aria-label="Dismiss" className="-m-1 self-start rounded-full p-1 text-ink-soft hover:bg-oat/60">
+        <button onClick={dismiss} aria-label={m.install.dismiss} className="-m-1 self-start rounded-full p-1 text-ink-soft hover:bg-oat/60">
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       {mode === "native" && (
         <div className="mt-3 flex justify-end gap-2">
-          <button onClick={dismiss} className="btn-secondary px-4 py-2 text-sm">Not now</button>
-          <button onClick={install} className="btn-primary px-4 py-2 text-sm">Install app</button>
+          <button onClick={dismiss} className="btn-secondary px-4 py-2 text-sm">{m.install.later}</button>
+          <button onClick={install} className="btn-primary px-4 py-2 text-sm">{m.install.install}</button>
         </div>
       )}
     </div>
@@ -133,9 +143,10 @@ export function InstallPrompt() {
 
 /** Footer link that re-opens the banner even after it was dismissed. */
 export function InstallAppLink({ className = "" }: { className?: string }) {
+  const { m } = useI18n();
   return (
     <button className={className} onClick={() => window.dispatchEvent(new Event(SHOW_INSTALL_EVENT))}>
-      Install the app
+      {m.install.link}
     </button>
   );
 }

@@ -4,12 +4,15 @@ import { useState, type ReactNode } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductPicture } from "@/components/ProductPicture";
 import { StockNote } from "@/components/StockNote";
-import { availabilityLabel, hoursLabel, unitPriceCents, type Product } from "@/lib/products";
+import { FREE_SHIPPING_THRESHOLD_CENTS, unitPriceCents, type Product } from "@/lib/products";
 import { Flower } from "@/components/Flower";
-import { formatPrice } from "@/lib/format";
+import { useI18n } from "@/components/I18nProvider";
+import { formatWholePrice } from "@/lib/format";
+import { fmt } from "@/lib/i18n";
 import type { Tone } from "@/lib/tones";
 
 export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { product: Product; initialColorId?: string; tone: Tone; breadcrumb: ReactNode }) {
+  const { lang, m, price: money, hours, hoursStart, availability } = useI18n();
   const { addItem, open, remainingFor, hydrated } = useCart();
   const [color, setColor] = useState(
     product.colors.find((c) => c.id === initialColorId) ?? product.colors[0],
@@ -51,7 +54,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
               <button
                 key={src}
                 onClick={() => setPhoto(i)}
-                aria-label={`Show photo ${i + 1} of ${photos.length}`}
+                aria-label={fmt(m.product.photo, { n: i + 1, total: photos.length })}
                 aria-pressed={i === photo}
                 className={`relative h-16 w-16 overflow-hidden rounded-2xl border-4 bg-white ${i === photo ? "border-ink" : "border-white"}`}
               >
@@ -67,14 +70,14 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
         <h1 className="title mt-3">{product.name}</h1>
         {product.tagline && <p className="mt-2 text-ink-soft">{product.tagline}</p>}
         <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-xl font-semibold">{formatPrice(price)}</span>
-          <span className="rounded-full bg-butter px-3 py-1 text-xs font-medium">{availabilityLabel(product.availability)}</span>
+          <span className="text-xl font-semibold">{money(price)}</span>
+          <span className="rounded-full bg-butter px-3 py-1 text-xs font-medium">{availability(product.availability)}</span>
         </p>
 
         {/* Colour */}
         <fieldset className="mt-7">
           <legend className="text-sm font-semibold">
-            Colour: <span className="font-normal text-ink-soft">{color.name}</span>
+            {m.product.colour} <span className="font-normal text-ink-soft">{color.name}</span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-2.5">
             {product.colors.map((c) => (
@@ -100,7 +103,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
         {/* Size / fit */}
         {!oneSize && (
           <fieldset className="mt-6">
-            <legend className="text-sm font-semibold">Size &amp; fit</legend>
+            <legend className="text-sm font-semibold">{m.product.size}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {product.sizes.map((s) => (
                 <label key={s.id} className="cursor-pointer">
@@ -114,7 +117,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
                   />
                   <span className="block min-w-14 rounded-full border-[1.5px] border-ink px-4 py-2.5 text-center text-sm font-medium transition hover:bg-butter peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {s.label}
-                    {s.priceDeltaCents ? <span className="ml-1 opacity-70">+{formatPrice(s.priceDeltaCents)}</span> : null}
+                    {s.priceDeltaCents ? <span className="ml-1 opacity-70">+{money(s.priceDeltaCents)}</span> : null}
                   </span>
                 </label>
               ))}
@@ -122,35 +125,35 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
             {size.fit && <p className="mt-2 text-sm text-ink-soft">{size.fit}</p>}
           </fieldset>
         )}
-        {oneSize && product.dimensions && <p className="mt-6 text-sm text-ink-soft">Size: {product.dimensions}</p>}
+        {oneSize && product.dimensions && <p className="mt-6 text-sm text-ink-soft">{fmt(m.product.oneSize, { size: product.dimensions })}</p>}
 
         {/* Quantity + add */}
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-full border-[1.5px] border-ink">
-            <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity - 1)} disabled={quantity <= 1} aria-label="Decrease quantity">−</button>
-            <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label="Quantity">{quantity}</span>
-            <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity + 1)} disabled={quantity >= remaining} aria-label="Increase quantity">+</button>
+            <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity - 1)} disabled={quantity <= 1} aria-label={m.product.decrease}>−</button>
+            <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label={m.product.quantity}>{quantity}</span>
+            <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity + 1)} disabled={quantity >= remaining} aria-label={m.product.increase}>+</button>
           </div>
           <button onClick={add} disabled={remaining <= 0} className="btn-primary h-12 flex-1 whitespace-nowrap">
             {remaining <= 0
-              ? product.stock === 0 ? "Sold out" : "Order limit reached"
-              : added ? "Added ✓" : `Add to basket · ${formatPrice(price * quantity)}`}
+              ? product.stock === 0 ? m.product.soldOut : m.product.limitReached
+              : added ? m.product.added : fmt(m.product.add, { price: money(price * quantity) })}
           </button>
         </div>
         <div className="mt-3 space-y-1">
           <StockNote product={product} />
-          <p className="text-xs text-ink-soft">Limit {Math.min(product.stock, product.maxPerOrder)} per order.</p>
+          <p className="text-xs text-ink-soft">{fmt(m.product.limit, { n: Math.min(product.stock, product.maxPerOrder) })}</p>
         </div>
 
         {/* The work behind the price: the clearest difference from mass-made knitwear. */}
         <div className="mt-8 flex items-center gap-4 rounded-3xl bg-pink p-4">
           <span className="relative grid h-18 w-18 shrink-0 place-items-center">
             <Flower outline="#0a3d2c" className="absolute inset-0 h-full w-full text-ink" />
-            <span className="relative text-center text-lg font-semibold leading-none text-white">{product.hoursToMake}<span className="text-xs"> h</span></span>
+            <span className="relative text-center text-lg font-semibold leading-none text-white">{product.hoursToMake}<span className="text-xs"> {m.hours.unit}</span></span>
           </span>
           <p className="text-sm leading-normal">
-            <strong className="block text-base font-semibold">{hoursLabel(product.hoursToMake).replace(/^./, (c) => c.toUpperCase())} of hand-crocheting</strong>
-            Every stitch is made by hand, never by machine, so no two pieces are exactly alike.
+            <strong className="block text-base font-semibold">{fmt(m.product.hoursTitle, { hours: hoursStart(product.hoursToMake) })}</strong>
+            {m.product.hoursText}
           </p>
         </div>
 
@@ -160,10 +163,10 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
           {(product.fiber || product.care.length > 0) && (
           <details className="group py-4" open>
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
-              Yarn &amp; care
+              {m.product.yarnCare}
               <span className="transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
-            {product.fiber && <p className="mt-3 text-sm"><span className="text-ink-soft">Fiber:</span> {product.fiber}</p>}
+            {product.fiber && <p className="mt-3 text-sm"><span className="text-ink-soft">{m.product.yarn}</span> {product.fiber}</p>}
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
               {product.care.map((c) => <li key={c}>{c}</li>)}
             </ul>
@@ -171,14 +174,14 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
           )}
           <details className="group py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
-              Making &amp; shipping
+              {m.product.makingShipping}
               <span className="transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
             <p className="mt-3 text-sm leading-relaxed">
               {product.availability.type === "made-to-order"
-                ? `This piece is crocheted by hand after you order (${hoursLabel(product.hoursToMake)} of work). Please allow ${product.availability.minDays}–${product.availability.maxDays} days before it ships, plus 2–7 business days for tracked delivery.`
-                : `Ready on the shelf. It ships within ${product.availability.shipsWithinDays} business days by tracked post.`}{" "}
-              Free shipping on orders over €60.
+                ? fmt(m.product.shipsMade, { hours: hours(product.hoursToMake), min: product.availability.minDays, max: product.availability.maxDays })
+                : fmt(m.product.shipsReady, { n: product.availability.shipsWithinDays })}{" "}
+              {fmt(m.product.freeShipping, { price: formatWholePrice(FREE_SHIPPING_THRESHOLD_CENTS, lang) })}
             </p>
           </details>
         </div>

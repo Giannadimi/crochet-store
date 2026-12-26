@@ -2,11 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
-import { formatPrice } from "@/lib/format";
+import { Rich } from "@/components/Rich";
+import { fmt } from "@/lib/i18n";
+import { pageI18n } from "@/lib/messages";
 import { ClearCartOnMount } from "@/components/ClearCartOnMount";
 import { trackingToken } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
+type Params = Promise<{ lang: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return { title: (await pageI18n(params)).m.success.metaTitle, robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 type Search = Promise<{ session_id?: string | string[] }>;
@@ -16,7 +22,8 @@ type Search = Promise<{ session_id?: string | string[] }>;
  * customers can close the tab before the redirect lands. Fulfilment happens in
  * /api/webhooks/stripe on `checkout.session.completed`.
  */
-export default async function SuccessPage({ searchParams }: { searchParams: Search }) {
+export default async function SuccessPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const { m, href, price } = await pageI18n(params);
   const raw = (await searchParams).session_id;
   const sessionId = typeof raw === "string" && raw.startsWith("cs_") ? raw : null;
 
@@ -32,11 +39,11 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   if (!session || session.status !== "complete") {
     return (
       <div className="mx-auto max-w-lg px-5 py-16 md:py-20 text-center">
-        <h1 className="title">We couldn&apos;t find that order</h1>
+        <h1 className="title">{m.success.notFoundTitle}</h1>
         <p className="mt-4 text-ink-soft">
-          If you completed payment, don&apos;t worry — your order is safe and a confirmation email is on its way.
+          {m.success.notFoundText}
         </p>
-        <Link href="/" className="btn-primary mt-8">Back to the shop</Link>
+        <Link href={href("/")} className="btn-primary mt-8">{m.notFound.back}</Link>
       </div>
     );
   }
@@ -47,16 +54,14 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   return (
     <div className="mx-auto max-w-xl px-5 py-10 md:py-14">
       <ClearCartOnMount />
-      <p className="eyebrow text-accent">Order confirmed</p>
+      <p className="eyebrow text-accent">{m.success.label}</p>
       <h1 className="mt-3 title">
-        Thank you{firstName ? `, ${firstName}` : ""}!
+        {firstName ? fmt(m.success.titleName, { name: firstName }) : m.success.title}
       </h1>
       <p className="mt-4 text-ink-soft">
-        {paid
-          ? "Your payment went through and your order is in the maker's queue."
-          : "Your order is placed — we'll start as soon as your bank transfer clears."}{" "}
+        {paid ? m.success.paid : m.success.unpaid}{" "}
         {session.customer_details?.email && (
-          <>A confirmation is on its way to <strong className="text-ink">{session.customer_details.email}</strong>.</>
+          <Rich text={m.success.email} vars={{ email: <strong className="text-ink">{session.customer_details.email}</strong> }} />
         )}
       </p>
 
@@ -67,27 +72,27 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
               <span>
                 {li.quantity} × {li.description}
               </span>
-              <span className="shrink-0">{formatPrice(li.amount_total)}</span>
+              <span className="shrink-0">{price(li.amount_total)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-3 flex justify-between border-t border-oat pt-3 text-sm text-ink-soft">
-          <span>Shipping</span>
-          <span>{formatPrice(session.total_details?.amount_shipping ?? 0)}</span>
+          <span>{m.success.shipping}</span>
+          <span>{price(session.total_details?.amount_shipping ?? 0)}</span>
         </div>
         <div className="mt-2 flex justify-between font-semibold">
-          <span>Total</span>
-          <span>{formatPrice(session.amount_total ?? 0)}</span>
+          <span>{m.success.total}</span>
+          <span>{price(session.amount_total ?? 0)}</span>
         </div>
       </div>
 
       <p className="mt-6 text-sm text-ink-soft">
-        Made-to-order pieces ship once they&apos;re finished. Your order page shows each step, and we&apos;ll email you as it moves along.
+        {m.success.note}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         {/* Same HMAC token the webhook stores, so the link works as soon as the order is recorded. */}
-        <Link href={`/orders/${trackingToken(session.id)}`} className="btn-primary">Track your order</Link>
-        <Link href="/" className="btn-secondary">Continue shopping</Link>
+        <Link href={href(`/orders/${trackingToken(session.id)}`)} className="btn-primary">{m.success.track}</Link>
+        <Link href={href("/")} className="btn-secondary">{m.success.continue}</Link>
       </div>
     </div>
   );

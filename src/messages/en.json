@@ -1,0 +1,486 @@
+{
+  "meta": {
+    "title": "Jasmine Crochet — Handmade crochet clothing & accessories",
+    "description": "Hand-crocheted clothing and accessories, made in small batches. Scrunchies, bucket hats, cardigans and more.",
+    "helpDescription": "Shipping, making times, order tracking, payment and yarn care."
+  },
+  "nav": {
+    "main": "Main",
+    "home": "Jasmine Crochet home",
+    "skip": "Skip to content",
+    "shopAll": "Shop all",
+    "accessories": "Accessories",
+    "wearables": "Wearables",
+    "madeToOrder": "Made to order",
+    "craft": "Our craft",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language"
+  },
+  "hero": {
+    "line1": "Hooked",
+    "line2": "by hand",
+    "intro": "Crochet tops, hats, cardigans and little things. Made one stitch at a time, never by machine.",
+    "shop": "Shop everything",
+    "madeToOrder": "Made to order",
+    "paint": "Paint it",
+    "pink": "Pink",
+    "lilac": "Lilac",
+    "butter": "Butter",
+    "green": "Green"
+  },
+  "facts": {
+    "label": "Good to know",
+    "list": [
+      "Made by hand",
+      "Never by machine",
+      "Free shipping over {price}",
+      "Tracked delivery across the EU & UK",
+      "Made in your size and colour"
+    ]
+  },
+  "catalog": {
+    "title": "The goods",
+    "filter": "Filter products",
+    "all": "All",
+    "days": "{min}–{max} days",
+    "madeToOrderIntro": "These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is shown on each piece, and we email you tracking as soon as it ships.",
+    "empty": "Nothing here right now. New pieces are on the way.",
+    "instagram": "See what's on the hook"
+  },
+  "product": {
+    "readyToShip": "Ready to ship",
+    "madeToOrder": "Made to order",
+    "madeToOrderDays": "Made to order ({min}–{max} days)",
+    "soldOut": "Sold out",
+    "from": "from",
+    "byHand": "{hours} by hand",
+    "coloursOf": "{name} colours",
+    "breadcrumb": "Breadcrumb",
+    "shop": "Shop",
+    "colour": "Colour:",
+    "size": "Size & fit",
+    "oneSize": "Size: {size}",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "add": "Add to basket · {price}",
+    "added": "Added ✓",
+    "limitReached": "Order limit reached",
+    "limit": "Limit {n} per order.",
+    "shelfLeft": "Only {n} left on the shelf",
+    "slotsLeft": "Maker slots left this month: {n}",
+    "photo": "Show photo {n} of {total}",
+    "hoursTitle": "{hours} of hand-crocheting",
+    "hoursText": "Every stitch is made by hand, never by machine, so no two pieces are exactly alike.",
+    "yarnCare": "Yarn & care",
+    "yarn": "Yarn:",
+    "makingShipping": "Making & shipping",
+    "shipsMade": "This piece is crocheted by hand after you order ({hours} of work). Please allow {min}–{max} days before it ships, plus 2–7 business days for tracked delivery.",
+    "shipsReady": "Ready on the shelf. It ships within {n} business days by tracked post.",
+    "freeShipping": "Free shipping on orders over {price}.",
+    "related": "More like this"
+  },
+  "hours": {
+    "under": "under an hour",
+    "one": "about 1 hour",
+    "many": "about {n} hours",
+    "unit": "h"
+  },
+  "craft": {
+    "title": "Slow on purpose",
+    "text": "Crochet can't be rushed, and it's all done by hand here. This is roughly how long one of each piece takes."
+  },
+  "steps": {
+    "title": "Made for you",
+    "list": [
+      {
+        "title": "Pick yours",
+        "text": "Choose the size and colour on the piece you like."
+      },
+      {
+        "title": "We hook it",
+        "text": "It's crocheted after you order. The making time is shown on every piece, usually one to four weeks."
+      },
+      {
+        "title": "It's on its way",
+        "text": "We email you at every step, with tracking when it ships."
+      }
+    ],
+    "hurry": "In a hurry? Pieces marked {label} leave within a few days."
+  },
+  "basket": {
+    "open": "Open basket ({n})",
+    "button": "Basket",
+    "title": "Your basket",
+    "close": "Close basket",
+    "awayFromFree": "You're {price} away from free shipping",
+    "freeUnlocked": "🧶 You've unlocked free tracked shipping",
+    "progress": "Progress to free shipping",
+    "empty": "Your basket is empty",
+    "emptyText": "Every piece is hooked by hand in small batches.",
+    "keepBrowsing": "Keep browsing",
+    "decrease": "Decrease quantity of {name}",
+    "increase": "Increase quantity of {name}",
+    "limit": "Limit {n} per order",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "note": "Shipping and any discount codes are applied at checkout.",
+    "checkout": "Checkout with Stripe",
+    "redirecting": "Redirecting to Stripe…",
+    "secure": "Secure payment by Stripe: cards, Apple Pay & Google Pay",
+    "unavailable": "Checkout is unavailable right now.",
+    "offline": "You're offline. Reconnect to check out. Your basket is saved."
+  },
+  "install": {
+    "title": "Get the Jasmine Crochet app",
+    "text": "Install for faster browsing, your basket on your home screen, and offline access.",
+    "ios": "Tap {icon} {share}, then {add}.",
+    "share": "Share",
+    "add": "Add to Home Screen",
+    "dismiss": "Dismiss",
+    "later": "Not now",
+    "install": "Install app",
+    "link": "Install the app"
+  },
+  "footer": {
+    "about": "Crochet clothes and accessories, handmade in small batches.",
+    "shopTitle": "Shop",
+    "allProducts": "All products",
+    "helpTitle": "Help",
+    "aboutTitle": "About",
+    "contact": "Contact",
+    "secure": "Secure payment by Stripe"
+  },
+  "notFound": {
+    "title": "Dropped a stitch",
+    "text": "We couldn't find that page.",
+    "back": "Back to the shop"
+  },
+  "offline": {
+    "title": "You're offline",
+    "text": "Looks like the connection dropped a stitch. Your basket is saved on this device. Reconnect to keep browsing and check out.",
+    "retry": "Try again"
+  },
+  "help": {
+    "title": "Help",
+    "shipping": {
+      "title": "Shipping",
+      "text": [
+        "Tracked shipping costs {shipping}, and it's free on orders of {free} or more.",
+        "We ship to the EU, the UK, Switzerland and Norway. Once your order leaves us, delivery takes about 2 to 7 business days."
+      ]
+    },
+    "making-times": {
+      "title": "Making times",
+      "text": [
+        "Ready to ship pieces are already made and leave within a few days.",
+        "Made to order pieces are crocheted after you order, in your size and colour. The number of days is shown on each product page.",
+        "If you order both together, they ship together when the last piece is finished."
+      ]
+    },
+    "tracking": {
+      "title": "Track your order",
+      "text": [
+        "Your confirmation email has a link to your own order page. It shows how your piece is coming along, and the parcel tracking once it ships."
+      ]
+    },
+    "payment": {
+      "title": "Payment",
+      "text": [
+        "You pay securely through Stripe. We never see or store your card details."
+      ]
+    },
+    "care": {
+      "title": "Yarn care",
+      "text": [
+        "Hand wash gently in cool water, press the water out in a towel and dry flat. Don't wring it or tumble dry it.",
+        "Each product page has the care instructions for that yarn."
+      ]
+    },
+    "contact": {
+      "title": "Contact",
+      "text": [
+        "Message us on Instagram at {instagram}. If it's about an order, include your order number."
+      ]
+    }
+  },
+  "cancel": {
+    "title": "Checkout canceled",
+    "text": "No payment was taken. Your basket is still saved on this device whenever you're ready.",
+    "return": "Return to basket"
+  },
+  "success": {
+    "metaTitle": "Thank you",
+    "notFoundTitle": "We couldn't find that order",
+    "notFoundText": "If you completed payment, don't worry. Your order is safe and a confirmation email is on its way.",
+    "label": "Order confirmed",
+    "title": "Thank you!",
+    "titleName": "Thank you, {name}!",
+    "paid": "Your payment went through and your order is in the maker's queue.",
+    "unpaid": "Your order is placed. We'll start as soon as your bank transfer clears.",
+    "email": "A confirmation is on its way to {email}.",
+    "shipping": "Shipping",
+    "total": "Total",
+    "note": "Made-to-order pieces ship once they're finished. Your order page shows each step, and we'll email you as it moves along.",
+    "track": "Track your order",
+    "continue": "Continue shopping"
+  },
+  "order": {
+    "metaTitle": "Your order",
+    "pendingTitle": "We're still confirming this order",
+    "pendingText": "If you've just paid, give it a minute and refresh. Your order page appears as soon as your payment is confirmed. If this keeps happening, reply to your confirmation email and we'll help.",
+    "refresh": "Refresh",
+    "label": "Order {ref}",
+    "heading": "Your order is {status}",
+    "headingName": "{name}, your order is {status}",
+    "awaitingPayment": "awaiting payment",
+    "awaitingText": "We're waiting for your bank transfer to clear. We'll start as soon as it does.",
+    "shipBy": "Expected to ship by {date}",
+    "now": "Now",
+    "fromMaker": "From the maker · {date}",
+    "trackParcel": "Track the parcel",
+    "items": "What you ordered",
+    "total": "Total",
+    "ordered": "Ordered {date}. Bookmark this page to check back any time.",
+    "questions": "Questions? Reply to your confirmation email, or say hi on {instagram}."
+  },
+  "stages": {
+    "received": {
+      "title": "Order received",
+      "headline": "in the queue",
+      "detail": "Payment confirmed. Your order is in the queue."
+    },
+    "making": {
+      "title": "On the hook",
+      "headline": "on the hook",
+      "detail": "Your piece is being crocheted by hand, stitch by stitch."
+    },
+    "packing": {
+      "title": "Finishing & packing",
+      "headline": "being finished and packed",
+      "detail": "Final checks, a gentle steam, then wrapped with care."
+    },
+    "shipped": {
+      "title": "Shipped",
+      "headline": "on its way",
+      "detail": "On its way to you by tracked post."
+    },
+    "delivered": {
+      "title": "Delivered",
+      "headline": "delivered",
+      "detail": "Enjoy it, and tag @jasmine.crochet.gr when you wear it!"
+    }
+  },
+  "checkout": {
+    "empty": "Your basket is empty.",
+    "tooMany": "Too many items in one order.",
+    "invalid": "Something in your basket isn't right. Please remove it and add it again.",
+    "gone": "An item in your basket is no longer available.",
+    "reselect": "Please choose the options for {name} again.",
+    "soldOut": "{name} is sold out.",
+    "limit": "You can order at most {n} × {name}.",
+    "failed": "We couldn't start checkout. Please try again in a moment.",
+    "shipping": "Tracked shipping",
+    "freeShipping": "Free tracked shipping"
+  },
+  "email": {
+    "confirmSubject": "Your Jasmine Crochet order is confirmed 🧶",
+    "confirmTitle": "Thank you!",
+    "confirmTitleName": "Thank you, {name}!",
+    "confirmText": "Your order is confirmed. Made-to-order pieces are crocheted after you order. Follow along on your order page, and we'll email you at every step.",
+    "track": "Track your order",
+    "shipping": "Shipping",
+    "total": "Total",
+    "reference": "Order reference: {ref}",
+    "updateLabel": "Order update",
+    "hi": "Hi!",
+    "hiName": "Hi, {name}!",
+    "seeOrder": "See your order",
+    "trackParcel": "Track the parcel with the carrier",
+    "subjects": {
+      "making": "Your piece is on the hook 🧶",
+      "packing": "Your order is finished and being packed 🎀",
+      "shipped": "Your Jasmine Crochet order has shipped 📦",
+      "delivered": "Your order has been delivered 💜"
+    }
+  },
+  "colors": {
+    "terracotta": "Terracotta",
+    "sage": "Sage",
+    "butter": "Butter",
+    "rose": "Dusty Rose",
+    "strawberry": "Strawberry",
+    "cream": "Cream",
+    "oat": "Oat",
+    "plum": "Plum",
+    "denim": "Denim",
+    "cocoa": "Cocoa",
+    "moss": "Moss"
+  },
+  "sizes": {
+    "one-size": "One size",
+    "classic": "Classic",
+    "set-of-4": "Set of 4",
+    "small": "Small",
+    "large": "Large"
+  },
+  "products": {
+    "granny-bookmark": {
+      "name": "Granny Stitch Bookmark",
+      "tagline": "A tiny tassel for the book on your nightstand.",
+      "description": "Worked in tight granny clusters so it lies flat between pages, finished with a hand-wrapped tassel. A sweet add-on or stocking filler.",
+      "fiber": "100% mercerised cotton (4 ply)",
+      "care": [
+        "Hand wash cold with a mild detergent",
+        "Do not wring — press out water in a towel",
+        "Dry flat in shape, away from direct sun"
+      ],
+      "dimensions": "4 × 18 cm, plus 5 cm tassel"
+    },
+    "strawberry-keychain": {
+      "name": "Strawberry Keychain",
+      "tagline": "Amigurumi berry on a brass ring.",
+      "description": "A plump little strawberry with embroidered seeds and a leafy cap, lightly stuffed and fixed to a solid brass key ring.",
+      "fiber": "100% cotton, polyester fiberfill, brass ring",
+      "care": [
+        "Spot clean with a damp cloth",
+        "Air dry"
+      ],
+      "dimensions": "5 cm tall"
+    },
+    "cloud-scrunchie": {
+      "name": "Cloud Scrunchie",
+      "tagline": "Ruffled, snag-free hold for every hair type.",
+      "description": "Dense ruffles crocheted over a covered elastic so it grips without pulling. The XL size is extra voluminous for thick hair or a statement bun.",
+      "fiber": "Cotton–bamboo blend (soft sheen)",
+      "care": [
+        "Hand wash cold with a mild detergent",
+        "Do not wring — press out water in a towel",
+        "Dry flat in shape, away from direct sun"
+      ],
+      "fits": {
+        "classic": "Fits most ponytails",
+        "xl": "Extra volume"
+      }
+    },
+    "sunburst-coasters": {
+      "name": "Sunburst Coaster Set",
+      "tagline": "Four mandala coasters for slow mornings.",
+      "description": "Concentric sunburst rounds, blocked flat and stiff enough to stay put under a mug. Sold as a set of four in one colour.",
+      "fiber": "100% recycled cotton",
+      "care": [
+        "Hand wash cold with a mild detergent",
+        "Do not wring — press out water in a towel",
+        "Dry flat in shape, away from direct sun"
+      ],
+      "dimensions": "11 cm diameter each"
+    },
+    "ribbed-ear-warmer": {
+      "name": "Ribbed Ear Warmer",
+      "tagline": "Front-twist headband in squishy merino.",
+      "description": "Worked in back-loop ribbing for stretch, with a twisted front detail. Covers the ears without flattening your hair.",
+      "fiber": "100% extra-fine merino wool",
+      "care": [
+        "Hand wash in lukewarm water with wool wash",
+        "Never tumble dry — it will felt",
+        "Dry flat on a towel and reshape while damp"
+      ],
+      "fits": {
+        "s-m": "Head 52–55 cm",
+        "m-l": "Head 56–59 cm"
+      }
+    },
+    "granny-pouch": {
+      "name": "Granny Square Pouch",
+      "tagline": "Patchwork zip pouch, fully lined.",
+      "description": "Nine granny squares joined by hand, lined in linen and closed with a YKK zip. Small fits cards and lip balm; large holds a phone and keys.",
+      "fiber": "Cotton yarn, linen lining, metal zip",
+      "care": [
+        "Spot clean or hand wash cold",
+        "Dry flat"
+      ],
+      "fits": {
+        "small": "12 × 12 cm",
+        "large": "18 × 18 cm"
+      }
+    },
+    "sunday-bucket-hat": {
+      "name": "Sunday Bucket Hat",
+      "tagline": "Structured brim, breezy cotton crown.",
+      "description": "Worked top-down in tight single crochet with a slightly wired-feel brim that holds its shape. Packs flat for travel.",
+      "fiber": "100% organic cotton (DK)",
+      "care": [
+        "Hand wash cold with a mild detergent",
+        "Do not wring — press out water in a towel",
+        "Dry flat in shape, away from direct sun"
+      ],
+      "fits": {
+        "s-m": "Head 54–56 cm",
+        "m-l": "Head 57–59 cm"
+      }
+    },
+    "seashell-crop-top": {
+      "name": "Seashell Crop Top",
+      "tagline": "Shell-stitch top with tie-back straps.",
+      "description": "An open shell stitch that reads lacy but covers well. Adjustable tie-back straps and a cropped hem that sits at the natural waist. Made to your size once ordered.",
+      "fiber": "Cotton–linen blend",
+      "care": [
+        "Hand wash cold with a mild detergent",
+        "Do not wring — press out water in a towel",
+        "Dry flat in shape, away from direct sun"
+      ],
+      "fits": {
+        "xs": "Bust 76–80 cm",
+        "s": "Bust 81–86 cm",
+        "m": "Bust 87–92 cm",
+        "l": "Bust 93–100 cm",
+        "xl": "Bust 101–108 cm"
+      }
+    },
+    "fringe-shawl": {
+      "name": "Fringe Triangle Shawl",
+      "tagline": "Airy mohair-blend wrap with long fringe.",
+      "description": "A generous triangle in a featherlight mohair blend, edged with hand-knotted fringe. Wear it as a wrap, a scarf or over a summer dress.",
+      "fiber": "Kid mohair & silk blend",
+      "care": [
+        "Hand wash in lukewarm water with wool wash",
+        "Never tumble dry — it will felt",
+        "Dry flat on a towel and reshape while damp"
+      ],
+      "dimensions": "170 × 80 cm, plus 12 cm fringe"
+    },
+    "meadow-cardigan": {
+      "name": "Meadow Granny Cardigan",
+      "tagline": "Patchwork cardigan in a field of colour.",
+      "description": "Over sixty granny squares joined into a relaxed, drop-shoulder cardigan with wooden buttons. Each one is unique — square placement varies.",
+      "fiber": "Wool–cotton blend (worsted)",
+      "care": [
+        "Hand wash in lukewarm water with wool wash",
+        "Never tumble dry — it will felt",
+        "Dry flat on a towel and reshape while damp"
+      ],
+      "fits": {
+        "s": "Bust up to 92 cm, relaxed fit",
+        "m": "Bust up to 100 cm, relaxed fit",
+        "l": "Bust up to 108 cm, relaxed fit",
+        "xl": "Bust up to 116 cm, relaxed fit"
+      }
+    },
+    "oatmeal-chunky-cardigan": {
+      "name": "Oatmeal Chunky Cardigan",
+      "tagline": "Our heaviest, coziest piece.",
+      "description": "Textured moss stitch in a chunky wool, with deep patch pockets and a shawl collar. Built for cold mornings and long walks.",
+      "fiber": "Chunky British wool",
+      "care": [
+        "Hand wash in lukewarm water with wool wash",
+        "Never tumble dry — it will felt",
+        "Dry flat on a towel and reshape while damp"
+      ],
+      "fits": {
+        "s-m": "Bust up to 96 cm, oversized",
+        "l-xl": "Bust up to 112 cm, oversized"
+      }
+    }
+  }
+}

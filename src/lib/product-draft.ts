@@ -1,4 +1,4 @@
-import type { Category, Product, ProductKind } from "@/lib/products";
+import type { Category, Product, ProductKind, ProductTexts } from "@/lib/products";
 
 /**
  * The studio's product form: what it holds, and how it becomes a Product.
@@ -16,9 +16,9 @@ export interface ProductDraft {
   care: string;
   dimensions: string;
   /** `id` is empty for rows that haven't been saved yet. */
-  colors: { id: string; name: string; hex: string }[];
+  colors: { id: string; name: string; nameEl: string; hex: string }[];
   /** No rows means "one size". */
-  sizes: { id: string; label: string; fit: string; extra: string }[];
+  sizes: { id: string; label: string; fit: string; fitEl: string; extra: string }[];
   availability: "ready-to-ship" | "made-to-order";
   shipsWithinDays: string;
   minDays: string;
@@ -28,6 +28,13 @@ export interface ProductDraft {
   maxPerOrder: string;
   images: string[];
   hidden: boolean;
+  /** Greek texts. Anything left empty shows in English on the Greek shop. */
+  nameEl: string;
+  taglineEl: string;
+  descriptionEl: string;
+  fiberEl: string;
+  careEl: string;
+  dimensionsEl: string;
 }
 
 export const MAX_PHOTOS = 8;
@@ -47,6 +54,7 @@ export const KINDS: Record<ProductKind, string> = {
 
 const euros = (cents: number) => (cents / 100).toFixed(2);
 
+/** Pass a product whose `el` is complete (see greekTexts), so the Greek boxes start filled in. */
 export function toDraft(p?: Product): ProductDraft {
   const a = p?.availability;
   return {
@@ -59,10 +67,10 @@ export function toDraft(p?: Product): ProductDraft {
     fiber: p?.fiber ?? "",
     care: p?.care.join("\n") ?? "",
     dimensions: p?.dimensions ?? "",
-    colors: p?.colors.map((c) => ({ ...c, hex: c.hex.toLowerCase() })) ?? [{ id: "", name: "", hex: "#936fff" }],
+    colors: p?.colors.map((c) => ({ ...c, nameEl: p.el?.colors?.[c.id] ?? "", hex: c.hex.toLowerCase() })) ?? [{ id: "", name: "", nameEl: "", hex: "#936fff" }],
     sizes: (p?.sizes ?? [])
       .filter((s) => s.id !== "one-size")
-      .map((s) => ({ id: s.id, label: s.label, fit: s.fit ?? "", extra: s.priceDeltaCents ? euros(s.priceDeltaCents) : "" })),
+      .map((s) => ({ id: s.id, label: s.label, fit: s.fit ?? "", fitEl: p?.el?.fits?.[s.id] ?? "", extra: s.priceDeltaCents ? euros(s.priceDeltaCents) : "" })),
     availability: a?.type ?? "ready-to-ship",
     shipsWithinDays: a?.type === "ready-to-ship" ? String(a.shipsWithinDays) : "2",
     minDays: a?.type === "made-to-order" ? String(a.minDays) : "7",
@@ -72,6 +80,12 @@ export function toDraft(p?: Product): ProductDraft {
     maxPerOrder: p ? String(p.maxPerOrder) : "5",
     images: p?.images ?? [],
     hidden: p?.hidden ?? false,
+    nameEl: p?.el?.name ?? "",
+    taglineEl: p?.el?.tagline ?? "",
+    descriptionEl: p?.el?.description ?? "",
+    fiberEl: p?.el?.fiber ?? "",
+    careEl: p?.el?.care?.join("\n") ?? "",
+    dimensionsEl: p?.el?.dimensions ?? "",
   };
 }
 
@@ -187,6 +201,19 @@ export function parseDraft(
     throw new DraftError("One of the photos isn't valid. Remove it and upload it again.");
   }
 
+  const lines = (v: unknown, label: string) => [...new Set(text(v, label, 1500).split("\n").map((l) => l.trim()).filter(Boolean))];
+  const greek = (rows: { id: string }[], typed: Record<string, unknown>[], key: string, label: string, max: number) =>
+    Object.fromEntries(rows.flatMap((r, i) => { const s = text(typed[i]?.[key], label, max); return s ? [[r.id, s]] : []; }));
+  const el: ProductTexts = {
+    name: text(d.nameEl, "Greek name", 80),
+    tagline: text(d.taglineEl, "Greek short line", 120),
+    description: text(d.descriptionEl, "Greek description", 3000),
+    fiber: text(d.fiberEl, "Greek yarn", 160),
+    care: lines(d.careEl, "Greek care"),
+    dimensions: text(d.dimensionsEl, "Greek measurements", 120),
+    colors: greek(colors, colorRows, "nameEl", "Greek colour name", 40),
+    fits: greek(sizes, sizeRows, "fitEl", "Greek size fit", 80),
+  };
   const dimensions = text(d.dimensions, "Measurements", 120);
   const id = existing?.id ?? uniqueId(slugify(name, "product"), taken);
   return {
@@ -199,7 +226,7 @@ export function parseDraft(
     tagline: text(d.tagline, "Short line", 120),
     description: text(d.description, "Description", 3000, true),
     fiber: text(d.fiber, "Yarn", 160),
-    care: [...new Set(text(d.care, "Care", 1500).split("\n").map((l) => l.trim()).filter(Boolean))],
+    care: lines(d.care, "Care"),
     ...(dimensions ? { dimensions } : {}),
     colors,
     sizes,
@@ -210,5 +237,6 @@ export function parseDraft(
     ...(images.length ? { images } : {}),
     ...(existing?.featured ? { featured: true } : {}),
     hidden: d.hidden === true,
+    el,
   };
 }

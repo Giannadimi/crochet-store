@@ -3,6 +3,8 @@ import { cache } from "react";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import type { Lang } from "@/lib/i18n";
+import { localizeProduct } from "@/lib/messages";
 import type { Product } from "@/lib/products";
 import { SEED_PRODUCTS } from "@/lib/seed-products";
 
@@ -245,5 +247,6 @@ export async function takeOrderStock(lines: { productId: string; name: string; q
   return problems;
 }
 
-/** What customers can see. May be cached between studio edits. */
-export const getShopProducts = async () => (await load(false)).filter((p) => !p.hidden);
+/** What customers can see, in their language. May be cached between studio edits. */
+export const getShopProducts = async (lang: Lang) =>
+  (await load(false)).filter((p) => !p.hidden).map((p) => localizeProduct(p, lang));

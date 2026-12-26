@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Flower } from "@/components/Flower";
+import { useI18n } from "@/components/I18nProvider";
 import { ProductPicture } from "@/components/ProductPicture";
-import { hoursLabel, lowestPriceCents, maxQuantity, type Product } from "@/lib/products";
-import { formatPrice } from "@/lib/format";
+import { lowestPriceCents, maxQuantity, type Product } from "@/lib/products";
+import { fmt } from "@/lib/i18n";
 import { boldestColor, type Tone } from "@/lib/tones";
 
 export function ProductCard({ product, tone }: { product: Product; tone: Tone }) {
+  const { m, href: link, price, hoursStart } = useI18n();
   const [color, setColor] = useState(() => boldestColor(product));
   const varies = product.sizes.some((s) => s.priceDeltaCents);
   const soldOut = maxQuantity(product) === 0;
-  const href = `/products/${product.slug}?color=${color.id}`;
+  const href = link(`/products/${product.slug}?color=${color.id}`);
 
   return (
     <article className="group flex flex-col">
@@ -29,7 +31,7 @@ export function ProductCard({ product, tone }: { product: Product; tone: Tone })
           artClassName="p-[9%] motion-safe:group-hover:-rotate-6"
         />
         <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-ink">
-          {soldOut ? "Sold out" : product.availability.type === "ready-to-ship" ? "Ready to ship" : "Made to order"}
+          {soldOut ? m.product.soldOut : product.availability.type === "ready-to-ship" ? m.product.readyToShip : m.product.madeToOrder}
         </span>
       </Link>
 
@@ -38,13 +40,13 @@ export function ProductCard({ product, tone }: { product: Product; tone: Tone })
           <Link href={href} className="hover:underline">{product.name}</Link>
         </h3>
         <p className="shrink-0 text-[0.9375rem] font-medium leading-snug md:text-base">
-          {varies && <span className="text-sm font-normal">from </span>}
-          {formatPrice(lowestPriceCents(product))}
+          {varies && <span className="text-sm font-normal">{m.product.from} </span>}
+          {price(lowestPriceCents(product))}
         </p>
       </div>
-      <p className="mt-0.5 text-sm text-ink-soft">{hoursLabel(product.hoursToMake).replace(/^./, (c) => c.toUpperCase())} by hand</p>
+      <p className="mt-0.5 text-sm text-ink-soft">{fmt(m.product.byHand, { hours: hoursStart(product.hoursToMake) })}</p>
 
-      <div className="-ml-1.5 mt-1 flex flex-wrap" role="radiogroup" aria-label={`${product.name} colours`}>
+      <div className="-ml-1.5 mt-1 flex flex-wrap" role="radiogroup" aria-label={fmt(m.product.coloursOf, { name: product.name })}>
         {product.colors.map((c) => (
           <button key={c.id} role="radio" aria-checked={c.id === color.id} aria-label={c.name} title={c.name} onClick={() => setColor(c)} className="grid h-9 w-8 place-items-center">
             <span

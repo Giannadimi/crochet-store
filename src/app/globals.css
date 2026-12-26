@@ -21,8 +21,8 @@
   --color-accent: #7a4ff0; /* deep lavender: buttons, badges, links (white text 5:1) */
   --color-accent-dark: #5a33c9;
 
-  --font-display: var(--font-shrikhand), "Cooper Black", Georgia, serif;
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-shrikhand), var(--font-literata), "Cooper Black", Georgia, serif;
+  --font-sans: var(--font-outfit), var(--font-geom), ui-sans-serif, system-ui, sans-serif;
 }
 
 @keyframes marquee {
@@ -44,7 +44,7 @@ body {
 }
 
 @layer base {
-  /* Headings: Shrikhand, the swash lettering closest to the wordmark. It has one weight. */
+  /* Headings: Shrikhand, the swash lettering closest to the wordmark. It has one weight. Greek: see lib/fonts.ts. */
   .font-display {
     font-weight: 400;
     text-wrap: balance;
@@ -112,7 +112,7 @@ body {
     --color-ink: #18181b;
     --color-ink-soft: #66666f;
     --color-magenta-deep: #c02626; /* late, sold out, remove */
-    --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-outfit), var(--font-geom), ui-sans-serif, system-ui, sans-serif;
     --text-4xl: 1.625rem;
     --text-2xl: 1.0625rem;
     --radius-xl: 0.5rem;

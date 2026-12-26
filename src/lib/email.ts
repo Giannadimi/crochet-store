@@ -1,5 +1,8 @@
 import "server-only";
 import type { OrderDetails, StoredOrder } from "@/lib/orders";
+import { fmt, type Lang } from "@/lib/i18n";
+import { i18nFor, localizeProduct, MESSAGES } from "@/lib/messages";
+import { getStripe } from "@/lib/stripe";
 import { formatPrice, siteUrl } from "@/lib/format";
 import { findProduct, getColor, getSize, hoursLabel } from "@/lib/products";
 import { getAllProducts, type StockProblem } from "@/lib/catalog";
@@ -14,7 +17,20 @@ import { expectedShipBy, formatDate, hasMadeToOrder, stageInfo, trackingUrl } fr
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-const firstName = (name: string | null) => (name ? `, ${esc(name.split(" ")[0])}` : "");
+/** "Thank you, Anna!", or the version without a name when we don't have one. */
+const greet = (withName: string, without: string, name: string | null) =>
+  esc(name ? fmt(withName, { name: name.split(" ")[0] }) : without);
+
+/** The language someone checked out in. Stripe keeps it with the payment (see api/checkout). */
+async function orderLang(sessionId: string): Promise<Lang> {
+  try {
+    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    return session.metadata?.lang === "el" ? "el" : "en";
+  } catch (err) {
+    console.warn(`[email] couldn't look up the language of ${sessionId}, using English`, err);
+    return "en";
+  }
+}
 
 const button = (href: string, label: string) =>
   `<a href="${esc(href)}" style="display:inline-block;background:#7a4ff0;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${esc(label)}</a>`;
@@ -53,59 +69,56 @@ async function send(
   return true;
 }
 
-export async function sendOrderConfirmation(order: OrderDetails): Promise<void> {
+export async function sendOrderConfirmation(order: OrderDetails, lang: Lang): Promise<void> {
   if (!order.email) return;
+  const { m, price } = i18nFor(lang);
+  const catalog = lang === "en" ? [] : (await getAllProducts()).map((p) => localizeProduct(p, lang));
 
   const rows = order.lines
     .map(
       (l) =>
-        `<tr><td style="padding:6px 0">${l.quantity} × ${esc(l.name)}</td><td style="padding:6px 0;text-align:right">${formatPrice(l.unitAmountCents * l.quantity)}</td></tr>`,
+        `<tr><td style="padding:6px 0">${l.quantity} × ${esc(findProduct(catalog, l.productId)?.name ?? l.name)}</td><td style="padding:6px 0;text-align:right">${price(l.unitAmountCents * l.quantity)}</td></tr>`,
     )
     .join("");
 
   const html = layout(`
-    <h1 style="font-weight:700;letter-spacing:-0.5px;margin:0 0 8px;color:#0a3d2c">Thank you${firstName(order.customerName)}!</h1>
-    <p style="color:#55705f">Your order is confirmed. Made-to-order pieces are crocheted after you order. Follow along on your order page, and we'll email you at every step.</p>
-    <p style="margin:20px 0">${button(trackingUrl(order.trackingToken), "Track your order")}</p>
+    <h1 style="font-weight:700;letter-spacing:-0.5px;margin:0 0 8px;color:#0a3d2c">${greet(m.email.confirmTitleName, m.email.confirmTitle, order.customerName)}</h1>
+    <p style="color:#55705f">${esc(m.email.confirmText)}</p>
+    <p style="margin:20px 0">${button(trackingUrl(order.trackingToken, lang), m.email.track)}</p>
     <table style="width:100%;font-size:14px;border-top:1px solid #eee7ee;margin-top:16px">${rows}
-      <tr><td style="padding:6px 0;color:#55705f">Shipping</td><td style="text-align:right;color:#55705f">${formatPrice(order.amountShippingCents)}</td></tr>
-      <tr><td style="padding:8px 0;font-weight:bold">Total</td><td style="text-align:right;font-weight:bold">${formatPrice(order.amountTotalCents)}</td></tr>
+      <tr><td style="padding:6px 0;color:#55705f">${esc(m.email.shipping)}</td><td style="text-align:right;color:#55705f">${price(order.amountShippingCents)}</td></tr>
+      <tr><td style="padding:8px 0;font-weight:bold">${esc(m.email.total)}</td><td style="text-align:right;font-weight:bold">${price(order.amountTotalCents)}</td></tr>
     </table>
-    <p style="font-size:12px;color:#55705f;margin-top:24px">Order reference: ${esc(order.sessionId.slice(-10))}</p>`);
+    <p style="font-size:12px;color:#55705f;margin-top:24px">${esc(fmt(m.email.reference, { ref: order.sessionId.slice(-8).toUpperCase() }))}</p>`);
 
-  await send(order.email, "Your Jasmine Crochet order is confirmed 🧶", html, `order-confirmation/${order.sessionId}`);
+  await send(order.email, m.email.confirmSubject, html, `order-confirmation/${order.sessionId}`);
 }
-
-const STAGE_SUBJECTS: Partial<Record<StoredOrder["stage"], string>> = {
-  making: "Your piece is on the hook 🧶",
-  packing: "Your order is finished and being packed 🎀",
-  shipped: "Your Jasmine Crochet order has shipped 📦",
-  delivered: "Your order has been delivered 💜",
-};
 
 /** "no-template": this stage has no email (moving back to "received"). */
 export type StageEmailResult = "sent" | "not-configured" | "no-address" | "no-template";
 
 /** Sent when the maker moves an order to a new stage in /admin. Throws on API errors. */
 export async function sendStageUpdate(order: StoredOrder): Promise<StageEmailResult> {
-  const subject = STAGE_SUBJECTS[order.stage];
-  if (!subject) return "no-template";
+  if (order.stage === "received") return "no-template";
   if (!order.email) return "no-address";
-  const info = stageInfo(order.stage);
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) return "not-configured";
+  const lang = await orderLang(order.sessionId);
+  const m = MESSAGES[lang];
+  const info = stageInfo(order.stage, lang);
   const latest = order.stageHistory.at(-1);
   const note = latest?.stage === order.stage && latest.note ? latest.note : null;
 
   const html = layout(`
-    <p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c21fd6;margin:0 0 8px">Order update</p>
+    <p style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c21fd6;margin:0 0 8px">${esc(m.email.updateLabel)}</p>
     <h1 style="font-weight:700;letter-spacing:-0.5px;margin:0 0 8px">${esc(info.title)}</h1>
-    <p style="color:#55705f">Hi${firstName(order.customerName)}! ${esc(info.detail)}</p>
+    <p style="color:#55705f">${greet(m.email.hiName, m.email.hi, order.customerName)} ${esc(info.detail)}</p>
     ${note ? `<p style="background:#ffffff;border:1px solid #eee7ee;border-radius:12px;padding:14px 16px;font-style:italic">“${esc(note)}”</p>` : ""}
-    <p style="margin:20px 0">${button(trackingUrl(order.trackingToken), "See your order")}</p>
-    ${order.stage === "shipped" && order.trackingUrl ? `<p><a href="${esc(order.trackingUrl)}" style="color:#7a4ff0">Track the parcel with the carrier →</a></p>` : ""}`);
+    <p style="margin:20px 0">${button(trackingUrl(order.trackingToken, lang), m.email.seeOrder)}</p>
+    ${order.stage === "shipped" && order.trackingUrl ? `<p><a href="${esc(order.trackingUrl)}" style="color:#7a4ff0">${esc(m.email.trackParcel)} →</a></p>` : ""}`);
 
   // Keyed on the stage event, so returning to a stage later the same day still sends.
   const key = `order-stage/${order.sessionId}/${order.stage}/${latest?.at ?? order.updatedAt}`;
-  return (await send(order.email, subject, html, key)) ? "sent" : "not-configured";
+  return (await send(order.email, m.email.subjects[order.stage], html, key)) ? "sent" : "not-configured";
 }
 
 /** Who gets the "new order" email: ORDER_NOTIFY_EMAIL, comma-separated for several people. */

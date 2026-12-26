@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Catalog } from "@/components/Catalog";
 import { Hero } from "@/components/Hero";
 import { HoursChart } from "@/components/HoursChart";
 import { Marquee } from "@/components/Marquee";
+import { Rich } from "@/components/Rich";
 import { getShopProducts } from "@/lib/catalog";
-import { maxQuantity, type Product, type ProductKind } from "@/lib/products";
+import { formatWholePrice } from "@/lib/format";
+import { fmt } from "@/lib/i18n";
+import { alternates, pageI18n } from "@/lib/messages";
+import { FREE_SHIPPING_THRESHOLD_CENTS, maxQuantity, type Product, type ProductKind } from "@/lib/products";
 
 const HERO_KINDS: ProductKind[] = ["cardigan", "keychain", "bucket-hat"];
 
@@ -15,18 +20,20 @@ function heroPicks(products: Product[]): Product[] {
   return [...new Set([...picks, ...inStock])].slice(0, 3);
 }
 
-const STEPS = [
-  ["Pick yours", "Choose the size and colour on the piece you like."],
-  ["We hook it", "It's crocheted after you order. The making time is shown on every piece, usually one to four weeks."],
-  ["It's on its way", "We email you at every step, with tracking when it ships."],
-];
+type Params = Promise<{ lang: string }>;
 
-export default async function HomePage() {
-  const products = await getShopProducts();
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  return { alternates: alternates((await pageI18n(params)).lang, "/") };
+}
+
+export default async function HomePage({ params }: { params: Params }) {
+  const { lang, m } = await pageI18n(params);
+  const products = await getShopProducts(lang);
+  const facts = m.facts.list.map((f) => fmt(f, { price: formatWholePrice(FREE_SHIPPING_THRESHOLD_CENTS, lang) }));
   return (
     <>
       <Hero products={heroPicks(products)} />
-      <Marquee />
+      <Marquee label={m.facts.label} facts={facts} />
 
       <section id="shop" className="wrap section scroll-mt-16">
         <Suspense fallback={<div className="h-96" />}>
@@ -37,9 +44,9 @@ export default async function HomePage() {
       <section id="craft" className="scroll-mt-16 bg-green text-white">
         <div className="wrap section grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
           <div>
-            <h2 className="title text-pink">Slow on purpose</h2>
+            <h2 className="title text-pink">{m.craft.title}</h2>
             <p className="mt-4 max-w-sm leading-relaxed">
-              Crochet can&apos;t be rushed, and it&apos;s all done by hand here. This is roughly how long one of each piece takes.
+              {m.craft.text}
             </p>
           </div>
           <HoursChart products={products} />
@@ -48,16 +55,16 @@ export default async function HomePage() {
 
       <section className="bg-lilac" data-flush>
         <div className="wrap section">
-          <h2 className="title">Made for you</h2>
+          <h2 className="title">{m.steps.title}</h2>
           <ol className="mt-8 grid gap-7 md:grid-cols-3 md:gap-8">
-            {STEPS.map(([title, body]) => (
+            {m.steps.list.map(({ title, text }) => (
               <li key={title} className="border-t border-ink pt-4">
                 <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="mt-1.5 max-w-xs leading-relaxed">{body}</p>
+                <p className="mt-1.5 max-w-xs leading-relaxed">{text}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-sm">In a hurry? Pieces marked <strong>Ready to ship</strong> leave within a few days.</p>
+          <p className="mt-8 text-sm"><Rich text={m.steps.hurry} vars={{ label: <strong>{m.product.readyToShip}</strong> }} /></p>
         </div>
       </section>
     </>

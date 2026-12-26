@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { useI18n } from "@/components/I18nProvider";
 
 export function RetryButton() {
+  const { m } = useI18n();
   // Automatically go back when the connection returns.
   useEffect(() => {
     const onOnline = () => window.location.reload();
@@ -12,7 +14,7 @@ export function RetryButton() {
 
   return (
     <button onClick={() => window.location.reload()} className="btn-primary mt-8">
-      Try again
+      {m.offline.retry}
     </button>
   );
 }

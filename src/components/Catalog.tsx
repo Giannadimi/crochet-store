@@ -1,10 +1,12 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Flower } from "@/components/Flower";
+import { useI18n } from "@/components/I18nProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { INSTAGRAM_URL } from "@/lib/brand";
-import { formatPrice } from "@/lib/format";
+import { formatWholePrice } from "@/lib/format";
+import { fmt } from "@/lib/i18n";
 import { lowestPriceCents, type Category, type Product } from "@/lib/products";
 import { toneAt } from "@/lib/tones";
 
@@ -13,30 +15,9 @@ type Filter = "all" | Category | "made-to-order";
 
 const isMadeToOrder = (p: Product) => p.availability.type === "made-to-order";
 
-/** Lead-time range across made-to-order pieces, e.g. "4–28 days", so the hint stays accurate. */
-function leadTimeHint(products: Product[]) {
-  const mto = products.map((p) => p.availability).filter((a) => a.type === "made-to-order");
-  if (mto.length === 0) return "";
-  return `${Math.min(...mto.map((a) => a.minDays))}–${Math.max(...mto.map((a) => a.maxDays))} days`;
-}
+const FILTERS: Filter[] = ["all", "accessories", "wearables", "made-to-order"];
 
-/** Price range of a category in whole euros, e.g. "€3–€25", so the hint follows the catalogue. */
-function priceHint(products: Product[], category: Category) {
-  const prices = products.filter((p) => p.category === category).map(lowestPriceCents);
-  if (prices.length === 0) return "";
-  const euros = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
-  const [min, max] = [euros(Math.min(...prices)), euros(Math.max(...prices))];
-  return min === max ? min : `${min}–${max}`;
-}
-
-const TABS: { id: Filter; label: string; hint: (products: Product[]) => string }[] = [
-  { id: "all", label: "All", hint: () => "" },
-  { id: "accessories", label: "Accessories", hint: (p) => priceHint(p, "accessories") },
-  { id: "wearables", label: "Wearables", hint: (p) => priceHint(p, "wearables") },
-  { id: "made-to-order", label: "Made to order", hint: leadTimeHint },
-];
-
-const FILTER_IDS = new Set<string>(TABS.map((t) => t.id));
+const FILTER_IDS = new Set<string>(FILTERS);
 
 function matches(p: Product, f: Filter) {
   if (f === "all") return true;
@@ -48,7 +29,7 @@ function matches(p: Product, f: Filter) {
 export function Catalog({ products }: { products: Product[] }) {
   const params = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
+  const { lang, m, href } = useI18n();
   const c = params.get("category");
   const filter: Filter = c && FILTER_IDS.has(c) ? (c as Filter) : "all";
 
@@ -57,37 +38,57 @@ export function Catalog({ products }: { products: Product[] }) {
     if (f === "all") next.delete("category");
     else next.set("category", f);
     const qs = next.toString();
-    router.replace(`${pathname}${qs ? `?${qs}` : ""}#shop`, { scroll: false });
+    router.replace(href(`/${qs ? `?${qs}` : ""}#shop`), { scroll: false });
+  }
+
+  const LABELS: Record<Filter, string> = {
+    all: m.catalog.all,
+    accessories: m.nav.accessories,
+    wearables: m.nav.wearables,
+    "made-to-order": m.nav.madeToOrder,
+  };
+
+  /** Worked out from the products, so it stays right: "€3–€25" for a category, "4–28 days" for made to order. */
+  function hint(f: Filter): string {
+    if (f === "all") return "";
+    if (f === "made-to-order") {
+      const times = products.map((p) => p.availability).filter((a) => a.type === "made-to-order");
+      if (times.length === 0) return "";
+      return fmt(m.catalog.days, { min: Math.min(...times.map((a) => a.minDays)), max: Math.max(...times.map((a) => a.maxDays)) });
+    }
+    const prices = products.filter((p) => p.category === f).map(lowestPriceCents);
+    if (prices.length === 0) return "";
+    const [min, max] = [formatWholePrice(Math.min(...prices), lang), formatWholePrice(Math.max(...prices), lang)];
+    return min === max ? min : `${min}–${max}`;
   }
 
   const visible = products.filter((p) => matches(p, filter));
 
   return (
     <div>
-      <h2 className="title">The goods</h2>
-      <div className="-mx-5 mb-8 mt-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:mb-10 md:flex-wrap md:px-0" role="tablist" aria-label="Filter products">
-        {TABS.map((t) => (
+      <h2 className="title">{m.catalog.title}</h2>
+      <div className="-mx-5 mb-8 mt-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:mb-10 md:flex-wrap md:px-0" role="tablist" aria-label={m.catalog.filter}>
+        {FILTERS.map((f) => (
           <button
-            key={t.id}
+            key={f}
             role="tab"
-            aria-selected={filter === t.id}
-            onClick={() => choose(t.id)}
+            aria-selected={filter === f}
+            onClick={() => choose(f)}
             className={`shrink-0 rounded-full border-[1.5px] border-ink px-4 py-2 text-sm font-medium transition ${
-              filter === t.id ? "bg-ink text-white" : "hover:bg-butter"
+              filter === f ? "bg-ink text-white" : "hover:bg-butter"
             }`}
           >
-            {t.label}
-            {t.hint(products) && <span className="ml-1.5 font-normal">{t.hint(products)}</span>}
+            {LABELS[f]}
+            {hint(f) && <span className="ml-1.5 font-normal">{hint(f)}</span>}
           </button>
         ))}
       </div>
       {filter === "made-to-order" && (
         <p className="mb-8 max-w-2xl">
-          These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is
-          shown on each piece, and we email you tracking as soon as it ships.
+          {m.catalog.madeToOrderIntro}
         </p>
       )}
-      {visible.length === 0 && <p className="text-ink-soft">Nothing here right now. New pieces are on the way.</p>}
+      {visible.length === 0 && <p className="text-ink-soft">{m.catalog.empty}</p>}
       <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-12 lg:grid-cols-4">
         {visible.map((p, i) => (
           <ProductCard key={p.id} product={p} tone={toneAt(i)} />
@@ -100,6 +101,7 @@ export function Catalog({ products }: { products: Product[] }) {
 
 /** One extra tile, shown when the last row has room: rows of two on phones, four on wide screens. */
 function InstagramTile({ count }: { count: number }) {
+  const { m } = useI18n();
   const small = count % 2 === 1 ? "flex" : "hidden";
   const wide = count % 4 ? "lg:flex" : "lg:hidden";
   return (
@@ -110,7 +112,7 @@ function InstagramTile({ count }: { count: number }) {
       className={`${small} ${wide} group relative min-h-56 flex-col justify-end self-stretch overflow-hidden rounded-3xl bg-magenta p-5 text-ink`}
     >
       <Flower outline="#ffa2dc" className="absolute -right-[28%] -top-[22%] w-[120%] max-w-sm text-butter transition-transform duration-1000 motion-safe:group-hover:rotate-[72deg]" />
-      <span className="relative title-sm">See what&apos;s on the hook</span>
+      <span className="relative title-sm">{m.catalog.instagram}</span>
       <span className="relative mt-2 break-words text-sm font-medium underline underline-offset-4">@jasmine.crochet.gr</span>
     </a>
   );

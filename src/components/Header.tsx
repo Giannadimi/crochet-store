@@ -5,19 +5,23 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { Flower } from "@/components/Flower";
+import { useI18n } from "@/components/I18nProvider";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SHOW_INSTALL_EVENT } from "@/components/InstallPrompt";
 import { INSTAGRAM_URL } from "@/lib/brand";
+import { fmt } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/#shop", label: "Shop all" },
-  { href: "/?category=accessories#shop", label: "Accessories" },
-  { href: "/?category=wearables#shop", label: "Wearables" },
-  { href: "/?category=made-to-order#shop", label: "Made to order" },
-  { href: "/#craft", label: "Our craft" },
-];
+  { href: "/#shop", label: "shopAll" },
+  { href: "/?category=accessories#shop", label: "accessories" },
+  { href: "/?category=wearables#shop", label: "wearables" },
+  { href: "/?category=made-to-order#shop", label: "madeToOrder" },
+  { href: "/#craft", label: "craft" },
+] as const;
 
 export function Header() {
   const { itemCount, open, hydrated } = useCart();
+  const { m, href } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -25,28 +29,29 @@ export function Header() {
     // Takes no height itself, so colour blocks can run underneath it.
     <header className="sticky top-0 z-40 h-0">
       <div className="relative z-10 mx-3 flex h-16 translate-y-[calc(0.75rem+env(safe-area-inset-top))] items-center justify-between gap-3 rounded-full bg-white pl-3 pr-2 text-ink shadow-[0_2px_16px_rgba(10,61,44,.14)] md:mx-auto md:max-w-5xl">
-        <Link href="/" className="group flex items-center gap-2.5" aria-label="Jasmine Crochet home">
+        <Link href={href("/")} className="group flex items-center gap-2.5" aria-label={m.nav.home}>
           <Flower className="h-10 w-10 text-green transition-transform duration-700 motion-safe:group-hover:rotate-[72deg]" />
           <span className="whitespace-nowrap font-display text-lg leading-none sm:text-xl">Jasmine Crochet</span>
         </Link>
 
-        <nav className="hidden gap-6 lg:flex" aria-label="Main">
+        <nav className="hidden gap-5 lg:flex xl:gap-6" aria-label={m.nav.main}>
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="nav-link">{n.label}</Link>
+            <Link key={n.href} href={href(n.href)} className="nav-link whitespace-nowrap">{m.nav[n.label]}</Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher className="hidden sm:flex" />
           <button
             onClick={open}
             className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent"
-            aria-label={`Open cart${hydrated ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
+            aria-label={fmt(m.basket.open, { n: hydrated ? itemCount : 0 })}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z" />
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
-            <span className="hidden sm:inline">Basket</span>
+            <span className="hidden sm:inline">{m.basket.button}</span>
             {hydrated && itemCount > 0 && (
               <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 text-xs font-semibold text-ink">
                 {itemCount}
@@ -59,7 +64,7 @@ export function Header() {
             className="grid h-11 w-11 place-items-center rounded-full transition hover:bg-pink lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? m.nav.closeMenu : m.nav.openMenu}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h10" />}
@@ -79,6 +84,7 @@ export function Header() {
 
 /** Full-width drop-down menu for phones and small tablets. */
 function MobileMenu({ onClose }: { onClose: () => void }) {
+  const { m, href } = useI18n();
   const pathname = usePathname();
   const params = useSearchParams();
   const first = useRef<HTMLAnchorElement>(null);
@@ -105,7 +111,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
     <>
       <nav
         id="mobile-menu"
-        aria-label="Main"
+        aria-label={m.nav.main}
         className="fixed inset-0 flex flex-col justify-between overflow-y-auto bg-pink pt-28 lg:hidden"
       >
         <ul className="px-6">
@@ -113,16 +119,17 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             <li key={n.href}>
               <Link
                 ref={i === 0 ? first : undefined}
-                href={n.href}
+                href={href(n.href)}
                 onClick={onClose}
                 className="block py-2 font-display text-[1.75rem] leading-tight"
               >
-                {n.label}
+                {m.nav[n.label]}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between px-6 pb-8 pt-8 text-[0.9375rem] font-medium">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 px-6 pb-8 pt-8 text-[0.9375rem] font-medium">
+          <div className="w-full"><LanguageSwitcher full className="inline-flex sm:hidden" /></div>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             @jasmine.crochet.gr
           </a>
@@ -133,7 +140,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             }}
             className="underline underline-offset-4"
           >
-            Install the app
+            {m.install.link}
           </button>
         </div>
       </nav>

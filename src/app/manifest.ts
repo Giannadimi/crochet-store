@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import en from "@/messages/en.json";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Jasmine Crochet — Handmade crochet clothing & accessories",
+    name: en.meta.title,
     short_name: "Jasmine Crochet",
-    description: "Hand-crocheted clothing and accessories, made in small batches.",
+    description: en.meta.description,
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
@@ -19,9 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Accessories", url: "/?category=accessories#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Wearables", url: "/?category=wearables#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Made to order", url: "/?category=made-to-order#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.accessories, url: "/?category=accessories#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.wearables, url: "/?category=wearables#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.madeToOrder, url: "/?category=made-to-order#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }
