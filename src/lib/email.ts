@@ -1,7 +1,8 @@
 import "server-only";
 import type { OrderDetails, StoredOrder } from "@/lib/orders";
 import { formatPrice, siteUrl } from "@/lib/format";
-import { getColor, getProductById, getSize, hoursLabel } from "@/lib/products";
+import { findProduct, getColor, getSize, hoursLabel } from "@/lib/products";
+import { getAllProducts } from "@/lib/catalog";
 import { expectedShipBy, formatDate, hasMadeToOrder, stageInfo, trackingUrl } from "@/lib/tracking";
 
 /**
@@ -82,10 +83,14 @@ const STAGE_SUBJECTS: Partial<Record<StoredOrder["stage"], string>> = {
   delivered: "Your order has been delivered 💜",
 };
 
-/** Sent when the maker moves an order to a new stage in /admin. */
-export async function sendStageUpdate(order: StoredOrder): Promise<boolean> {
+/** "no-template": this stage has no email (moving back to "received"). */
+export type StageEmailResult = "sent" | "not-configured" | "no-address" | "no-template";
+
+/** Sent when the maker moves an order to a new stage in /admin. Throws on API errors. */
+export async function sendStageUpdate(order: StoredOrder): Promise<StageEmailResult> {
   const subject = STAGE_SUBJECTS[order.stage];
-  if (!order.email || !subject) return false;
+  if (!subject) return "no-template";
+  if (!order.email) return "no-address";
   const info = stageInfo(order.stage);
   const latest = order.stageHistory.at(-1);
   const note = latest?.stage === order.stage && latest.note ? latest.note : null;
@@ -98,7 +103,9 @@ export async function sendStageUpdate(order: StoredOrder): Promise<boolean> {
     <p style="margin:20px 0">${button(trackingUrl(order.trackingToken), "See your order")}</p>
     ${order.stage === "shipped" && order.trackingUrl ? `<p><a href="${esc(order.trackingUrl)}" style="color:#7a4ff0">Track the parcel with the carrier →</a></p>` : ""}`);
 
-  return send(order.email, subject, html, `order-stage/${order.sessionId}/${order.stage}`);
+  // Keyed on the stage event, so returning to a stage later the same day still sends.
+  const key = `order-stage/${order.sessionId}/${order.stage}/${latest?.at ?? order.updatedAt}`;
+  return (await send(order.email, subject, html, key)) ? "sent" : "not-configured";
 }
 
 /** Who gets the "new order" email: ORDER_NOTIFY_EMAIL, comma-separated for several people. */
@@ -114,17 +121,18 @@ export async function sendNewOrderNotification(order: OrderDetails): Promise<boo
   const to = shopOwnerEmails();
   if (to.length === 0) return false;
 
-  const madeToOrder = hasMadeToOrder(order.lines);
-  const shipBy = expectedShipBy({ paidAt: new Date().toISOString(), lines: order.lines });
+  const catalog = await getAllProducts();
+  const madeToOrder = hasMadeToOrder(catalog, order.lines);
+  const shipBy = expectedShipBy(catalog, { paidAt: new Date().toISOString(), lines: order.lines });
   const totalHours = order.lines.reduce(
-    (sum, l) => sum + (getProductById(l.productId)?.hoursToMake ?? 0) * l.quantity,
+    (sum, l) => sum + (findProduct(catalog, l.productId)?.hoursToMake ?? 0) * l.quantity,
     0,
   );
   const ref = order.sessionId.slice(-8).toUpperCase();
 
   const rows = order.lines
     .map((l) => {
-      const p = getProductById(l.productId);
+      const p = findProduct(catalog, l.productId);
       const color = p && getColor(p, l.colorId);
       const size = p && getSize(p, l.sizeId);
       const toMake = p?.availability.type === "made-to-order";

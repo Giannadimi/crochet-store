@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
-import { ProductArt } from "@/components/ProductArt";
+import { ProductPicture } from "@/components/ProductPicture";
 import { AvailabilityBadge, StockNote } from "@/components/AvailabilityBadge";
 import { hoursLabel, unitPriceCents, type Product } from "@/lib/products";
 import { ClockIcon } from "@/components/ClockIcon";
@@ -15,17 +15,19 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
   );
   const [size, setSize] = useState(product.sizes[0]);
   const [qty, setQty] = useState(1);
+  const [photo, setPhoto] = useState(0);
+  const photos = product.images ?? [];
   const [added, setAdded] = useState(false);
 
   // Before hydration we don't know what's already in the cart; assume nothing.
-  const remaining = hydrated ? remainingFor(product.id) : Math.min(product.stock, product.maxPerOrder);
+  const remaining = hydrated ? remainingFor(product) : Math.min(product.stock, product.maxPerOrder);
   const quantity = Math.max(1, Math.min(qty, remaining));
   const price = unitPriceCents(product, size);
   const oneSize = product.sizes.length === 1;
 
   function add() {
     if (remaining <= 0) return;
-    addItem({ productId: product.id, colorId: color.id, sizeId: size.id, quantity });
+    addItem(product, { colorId: color.id, sizeId: size.id, quantity });
     setQty(1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -34,19 +36,31 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
 
   return (
     <div className="grid gap-10 md:grid-cols-2 md:gap-14">
-      <div className="relative aspect-square overflow-hidden rounded-3xl bg-cream md:sticky md:top-24 md:self-start">
-        <ProductArt
-          kind={product.kind}
-          color={color.hex}
-          label={`${product.name} in ${color.name}`}
-          className="absolute inset-0 m-auto h-4/5 w-4/5 transition-colors"
-        />
+      <div className="md:sticky md:top-24 md:self-start">
+        <div className="relative aspect-square overflow-hidden rounded-3xl bg-cream">
+          <ProductPicture product={product} color={color} photo={photo} artClassName="p-[10%]" priority />
+        </div>
+        {photos.length > 1 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {photos.map((src, i) => (
+              <button
+                key={src}
+                onClick={() => setPhoto(i)}
+                aria-label={`Show photo ${i + 1} of ${photos.length}`}
+                aria-pressed={i === photo}
+                className={`relative h-16 w-16 overflow-hidden rounded-xl bg-cream ring-offset-2 ring-offset-linen ${i === photo ? "ring-2 ring-ink" : "hover:opacity-80"}`}
+              >
+                <ProductPicture product={product} color={color} photo={i} decorative />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div>
         <AvailabilityBadge product={product} />
         <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl">{product.name}</h1>
-        <p className="mt-2 text-lg text-ink-soft">{product.tagline}</p>
+        {product.tagline && <p className="mt-2 text-lg text-ink-soft">{product.tagline}</p>}
         <p className="mt-5 text-2xl font-medium">{formatPrice(price)}</p>
 
         {/* The work behind the price: the clearest difference from mass-made knitwear. */}
@@ -135,19 +149,21 @@ export function ProductDetail({ product, initialColorId }: { product: Product; i
           <p className="text-xs text-ink-soft">Limit {Math.min(product.stock, product.maxPerOrder)} per order.</p>
         </div>
 
-        <p className="mt-8 leading-relaxed">{product.description}</p>
+        <p className="mt-8 whitespace-pre-line leading-relaxed">{product.description}</p>
 
         <div className="mt-8 divide-y divide-oat border-y border-oat">
+          {(product.fiber || product.care.length > 0) && (
           <details className="group py-4" open>
             <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
               Yarn &amp; care
               <span className="transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
-            <p className="mt-3 text-sm"><span className="text-ink-soft">Fiber:</span> {product.fiber}</p>
+            {product.fiber && <p className="mt-3 text-sm"><span className="text-ink-soft">Fiber:</span> {product.fiber}</p>}
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
               {product.care.map((c) => <li key={c}>{c}</li>)}
             </ul>
           </details>
+          )}
           <details className="group py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
               Making &amp; shipping

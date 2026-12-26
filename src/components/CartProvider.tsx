@@ -13,8 +13,8 @@ import {
 } from "react";
 import {
   MAX_CART_LINES,
+  findProduct,
   getColor,
-  getProductById,
   getSize,
   lineKey,
   maxQuantity,
@@ -45,7 +45,7 @@ export interface ResolvedCartLine extends CartLine {
 
 type Action =
   | { type: "hydrate"; lines: CartLine[] }
-  | { type: "add"; line: CartLine }
+  | { type: "add"; line: CartLine; product: Product }
   | { type: "setQty"; key: string; quantity: number }
   | { type: "remove"; key: string }
   | { type: "clear" };
@@ -61,10 +61,10 @@ function productQty(lines: CartLine[], productId: string, exceptKey?: string) {
 }
 
 /** Drop unknown products/variants and clamp quantities to current stock limits. */
-function sanitize(lines: CartLine[]): CartLine[] {
+function sanitize(lines: CartLine[], catalog: Product[]): CartLine[] {
   const out: CartLine[] = [];
   for (const l of lines) {
-    const product = getProductById(l.productId);
+    const product = findProduct(catalog, l.productId);
     if (!product || !getColor(product, l.colorId) || !getSize(product, l.sizeId)) continue;
     if (!Number.isInteger(l.quantity) || l.quantity < 1) continue;
     const room = maxQuantity(product) - productQty(out, product.id);
@@ -74,13 +74,12 @@ function sanitize(lines: CartLine[]): CartLine[] {
   return out.slice(0, MAX_CART_LINES);
 }
 
-function reducer(state: CartLine[], action: Action): CartLine[] {
+function reduce(state: CartLine[], action: Action, catalog: Product[]): CartLine[] {
   switch (action.type) {
     case "hydrate":
-      return sanitize(action.lines);
+      return sanitize(action.lines, catalog);
     case "add": {
-      const product = getProductById(action.line.productId);
-      if (!product) return state;
+      const { product } = action;
       const key = keyOf(action.line);
       const existing = state.find((l) => keyOf(l) === key);
       const room = maxQuantity(product) - productQty(state, product.id, key);
@@ -94,7 +93,8 @@ function reducer(state: CartLine[], action: Action): CartLine[] {
       const line = state.find((l) => keyOf(l) === action.key);
       if (!line) return state;
       if (action.quantity <= 0) return state.filter((l) => keyOf(l) !== action.key);
-      const product = getProductById(line.productId)!;
+      const product = findProduct(catalog, line.productId);
+      if (!product) return state;
       const room = maxQuantity(product) - productQty(state, product.id, action.key);
       const quantity = Math.max(1, Math.min(action.quantity, room));
       return state.map((l) => (keyOf(l) === action.key ? { ...l, quantity } : l));
@@ -114,18 +114,22 @@ interface CartContextValue {
   isOpen: boolean;
   open: () => void;
   close: () => void;
-  addItem: (line: CartLine) => void;
+  addItem: (product: Product, line: Omit<CartLine, "productId">) => void;
   setQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clear: () => void;
   /** How many more units of this product can still be added. */
-  remainingFor: (productId: string) => number;
+  remainingFor: (product: Product) => number;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, []);
+export function CartProvider({ products, children }: { products: Product[]; children: ReactNode }) {
+  // The root layout isn't re-rendered while browsing, so a product published since this tab was
+  // opened is missing from `products`. Product pages hand over the up-to-date one when adding.
+  const [added, setAdded] = useState<Product[]>([]);
+  const catalog = useMemo(() => [...added, ...products], [added, products]);
+  const [state, dispatch] = useReducer((lines: CartLine[], action: Action) => reduce(lines, action, catalog), []);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setOpen] = useState(false);
   const skipNextWrite = useRef(false);
@@ -169,27 +173,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const lines = useMemo<ResolvedCartLine[]>(
     () =>
-      state.map((l) => {
-        const product = getProductById(l.productId)!;
-        const color = getColor(product, l.colorId)!;
-        const size = getSize(product, l.sizeId)!;
+      state.flatMap((l) => {
+        const product = findProduct(catalog, l.productId);
+        const color = product && getColor(product, l.colorId);
+        const size = product && getSize(product, l.sizeId);
+        // Hidden or changed in the studio while it was in the basket.
+        if (!product || !color || !size) return [];
         const unit = unitPriceCents(product, size);
-        return { ...l, key: keyOf(l), product, color, size, unitPriceCents: unit, lineTotalCents: unit * l.quantity };
+        return [{ ...l, key: keyOf(l), product, color, size, unitPriceCents: unit, lineTotalCents: unit * l.quantity }];
       }),
-    [state],
+    [state, catalog],
   );
 
-  const addItem = useCallback((line: CartLine) => dispatch({ type: "add", line }), []);
+  const addItem = useCallback((product: Product, line: Omit<CartLine, "productId">) => {
+    setAdded((prev) => [product, ...prev.filter((p) => p.id !== product.id)]);
+    dispatch({ type: "add", product, line: { ...line, productId: product.id } });
+  }, []);
   const setQuantity = useCallback((key: string, quantity: number) => dispatch({ type: "setQty", key, quantity }), []);
   const removeItem = useCallback((key: string) => dispatch({ type: "remove", key }), []);
   const clear = useCallback(() => dispatch({ type: "clear" }), []);
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
   const remainingFor = useCallback(
-    (productId: string) => {
-      const product = getProductById(productId);
-      return product ? Math.max(0, maxQuantity(product) - productQty(state, productId)) : 0;
-    },
+    (product: Product) => Math.max(0, maxQuantity(product) - productQty(state, product.id)),
     [state],
   );
 

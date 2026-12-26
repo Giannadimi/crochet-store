@@ -3,40 +3,45 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
-import { getProductBySlug, lowestPriceCents, maxQuantity, products } from "@/lib/products";
+import { getShopProducts } from "@/lib/catalog";
+import { lowestPriceCents, maxQuantity } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
 
 type Params = Promise<{ slug: string }>;
 type Search = Promise<{ color?: string | string[] }>;
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+const bySlug = async (slug: string) => (await getShopProducts()).find((p) => p.slug === slug);
+
+export async function generateStaticParams() {
+  return (await getShopProducts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const product = getProductBySlug((await params).slug);
+  const product = await bySlug((await params).slug);
   if (!product) return {};
   return {
     title: product.name,
-    description: `${product.tagline} ${product.fiber}.`,
+    description: [product.tagline, product.fiber && `${product.fiber}.`].filter(Boolean).join(" ") || product.description.slice(0, 160),
+    ...(product.images?.[0] ? { openGraph: { images: [product.images[0]] } } : {}),
     alternates: { canonical: `/products/${product.slug}` },
   };
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await bySlug(slug);
   if (!product) notFound();
   const color = (await searchParams).color;
 
-  const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const related = (await getShopProducts()).filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description,
-    material: product.fiber,
+    ...(product.fiber ? { material: product.fiber } : {}),
+    ...(product.images?.length ? { image: product.images.map((src) => new URL(src, siteUrl()).toString()) } : {}),
     brand: { "@type": "Brand", name: "Jasmine Crochet" },
     offers: {
       "@type": "Offer",

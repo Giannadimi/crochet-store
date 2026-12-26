@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
-import { products, type Category, type Product } from "@/lib/products";
+import { formatPrice } from "@/lib/format";
+import { lowestPriceCents, type Category, type Product } from "@/lib/products";
 
 /** Categories, plus "made-to-order", which filters on availability across both categories. */
 type Filter = "all" | Category | "made-to-order";
@@ -10,17 +11,26 @@ type Filter = "all" | Category | "made-to-order";
 const isMadeToOrder = (p: Product) => p.availability.type === "made-to-order";
 
 /** Lead-time range across made-to-order pieces, e.g. "4–28 days", so the hint stays accurate. */
-function leadTimeHint() {
+function leadTimeHint(products: Product[]) {
   const mto = products.map((p) => p.availability).filter((a) => a.type === "made-to-order");
   if (mto.length === 0) return "";
   return `${Math.min(...mto.map((a) => a.minDays))}–${Math.max(...mto.map((a) => a.maxDays))} days`;
 }
 
-const TABS: { id: Filter; label: string; hint: string }[] = [
-  { id: "all", label: "All", hint: "" },
-  { id: "accessories", label: "Accessories", hint: "€3–€25" },
-  { id: "wearables", label: "Wearables", hint: "€38–€100" },
-  { id: "made-to-order", label: "Made to order", hint: leadTimeHint() },
+/** Price range of a category in whole euros, e.g. "€3–€25", so the hint follows the catalogue. */
+function priceHint(products: Product[], category: Category) {
+  const prices = products.filter((p) => p.category === category).map(lowestPriceCents);
+  if (prices.length === 0) return "";
+  const euros = (cents: number) => formatPrice(cents).replace(/\.00$/, "");
+  const [min, max] = [euros(Math.min(...prices)), euros(Math.max(...prices))];
+  return min === max ? min : `${min}–${max}`;
+}
+
+const TABS: { id: Filter; label: string; hint: (products: Product[]) => string }[] = [
+  { id: "all", label: "All", hint: () => "" },
+  { id: "accessories", label: "Accessories", hint: (p) => priceHint(p, "accessories") },
+  { id: "wearables", label: "Wearables", hint: (p) => priceHint(p, "wearables") },
+  { id: "made-to-order", label: "Made to order", hint: leadTimeHint },
 ];
 
 const FILTER_IDS = new Set<string>(TABS.map((t) => t.id));
@@ -32,7 +42,7 @@ function matches(p: Product, f: Filter) {
 }
 
 /** Must be rendered inside <Suspense> (it reads search params). */
-export function Catalog() {
+export function Catalog({ products }: { products: Product[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -63,7 +73,7 @@ export function Catalog() {
             }`}
           >
             {t.label}
-            {t.hint && <span className="ml-1.5 opacity-60">{t.hint}</span>}
+            {t.hint(products) && <span className="ml-1.5 opacity-60">{t.hint(products)}</span>}
           </button>
         ))}
       </div>
@@ -73,6 +83,7 @@ export function Catalog() {
           shown on each piece, and we email you tracking as soon as it ships.
         </p>
       )}
+      {visible.length === 0 && <p className="text-ink-soft">Nothing here right now. New pieces are on the way.</p>}
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
         {visible.map((p) => (
           <ProductCard key={p.id} product={p} />

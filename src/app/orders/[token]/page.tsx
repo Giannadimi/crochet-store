@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { orders } from "@/lib/orders";
+import { getAllProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { INSTAGRAM_URL } from "@/lib/brand";
 import { expectedShipBy, formatDate, stagesFor } from "@/lib/tracking";
@@ -34,11 +35,12 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
     );
   }
 
-  const stages = stagesFor(order);
+  const catalog = await getAllProducts();
+  const stages = stagesFor(catalog, order);
   // Ready-to-ship orders don't show "making"; if one is set to it, treat it as packing.
   const found = stages.findIndex((s) => s.id === order.stage);
   const currentIndex = found >= 0 ? found : Math.max(0, stages.findIndex((s) => s.id === "packing"));
-  const shipBy = expectedShipBy(order);
+  const shipBy = expectedShipBy(catalog, order);
   const firstName = order.customerName?.split(" ")[0];
   const reachedAt = (id: string) => order.stageHistory.find((e) => e.stage === id)?.at;
   const notesFor = (id: string) => order.stageHistory.filter((e) => e.stage === id && e.note);
@@ -48,7 +50,7 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
     <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
       <p className="eyebrow text-magenta-deep">Order {order.sessionId.slice(-8).toUpperCase()}</p>
       <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">
-        {firstName ? `${firstName}, your` : "Your"} order is <em className="text-accent">{stages[currentIndex].title.toLowerCase()}</em>
+        {firstName ? `${firstName}, your` : "Your"} order is <em className="text-accent">{awaitingPayment ? "awaiting payment" : stages[currentIndex].headline}</em>
       </h1>
 
       {awaitingPayment ? (

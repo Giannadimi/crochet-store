@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { getProductById } from "@/lib/products";
+import { findProduct, type Product } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
 import type { FulfillmentStage, OrderLine, StoredOrder } from "@/lib/orders";
 
@@ -28,25 +28,27 @@ export function trackingUrl(token: string): string {
 export interface StageInfo {
   id: FulfillmentStage;
   title: string;
+  /** Completes "Your order is …". */
+  headline: string;
   /** Shown under the title once the order reaches this stage. */
   detail: string;
 }
 
 const ALL: Record<FulfillmentStage, StageInfo> = {
-  received: { id: "received", title: "Order received", detail: "Payment confirmed. Your order is in the queue." },
-  making: { id: "making", title: "On the hook", detail: "Your piece is being crocheted by hand, stitch by stitch." },
-  packing: { id: "packing", title: "Finishing & packing", detail: "Final checks, a gentle steam, then wrapped with care." },
-  shipped: { id: "shipped", title: "Shipped", detail: "On its way to you by tracked post." },
-  delivered: { id: "delivered", title: "Delivered", detail: "Enjoy it, and tag @jasmine.crochet.gr when you wear it!" },
+  received: { id: "received", title: "Order received", headline: "in the queue", detail: "Payment confirmed. Your order is in the queue." },
+  making: { id: "making", title: "On the hook", headline: "on the hook", detail: "Your piece is being crocheted by hand, stitch by stitch." },
+  packing: { id: "packing", title: "Finishing & packing", headline: "being finished and packed", detail: "Final checks, a gentle steam, then wrapped with care." },
+  shipped: { id: "shipped", title: "Shipped", headline: "on its way", detail: "On its way to you by tracked post." },
+  delivered: { id: "delivered", title: "Delivered", headline: "delivered", detail: "Enjoy it, and tag @jasmine.crochet.gr when you wear it!" },
 };
 
-export function hasMadeToOrder(lines: OrderLine[]): boolean {
-  return lines.some((l) => getProductById(l.productId)?.availability.type === "made-to-order");
+export function hasMadeToOrder(catalog: Product[], lines: OrderLine[]): boolean {
+  return lines.some((l) => findProduct(catalog, l.productId)?.availability.type === "made-to-order");
 }
 
 /** The steps this order goes through: ready-to-ship orders skip "On the hook". */
-export function stagesFor(order: Pick<StoredOrder, "lines">): StageInfo[] {
-  const ids: FulfillmentStage[] = hasMadeToOrder(order.lines)
+export function stagesFor(catalog: Product[], order: Pick<StoredOrder, "lines">): StageInfo[] {
+  const ids: FulfillmentStage[] = hasMadeToOrder(catalog, order.lines)
     ? ["received", "making", "packing", "shipped", "delivered"]
     : ["received", "packing", "shipped", "delivered"];
   return ids.map((id) => ALL[id]);
@@ -57,12 +59,12 @@ export function stageInfo(stage: FulfillmentStage): StageInfo {
 }
 
 /** Latest expected ship date: payment date + the longest lead time in the order. */
-export function expectedShipBy(order: Pick<StoredOrder, "paidAt" | "lines">): Date | null {
+export function expectedShipBy(catalog: Product[], order: Pick<StoredOrder, "paidAt" | "lines">): Date | null {
   if (!order.paidAt) return null;
   const days = Math.max(
     0,
     ...order.lines.map((l) => {
-      const a = getProductById(l.productId)?.availability;
+      const a = findProduct(catalog, l.productId)?.availability;
       if (!a) return 0;
       return a.type === "made-to-order" ? a.maxDays : a.shipsWithinDays;
     }),

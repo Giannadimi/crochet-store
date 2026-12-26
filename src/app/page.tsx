@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Catalog } from "@/components/Catalog";
+import { getShopProducts } from "@/lib/catalog";
 import { LOGOS } from "@/lib/brand";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const products = await getShopProducts();
   return (
     <>
       {/* Hero */}
@@ -65,7 +67,7 @@ export default function HomePage() {
           <h2 className="font-display text-4xl">The collection</h2>
         </div>
         <Suspense fallback={<div className="h-96" />}>
-          <Catalog />
+          <Catalog products={products} />
         </Suspense>
       </section>
 

@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { Header } from "@/components/Header";
 import { InstallAppLink, InstallPrompt } from "@/components/InstallPrompt";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { getShopProducts } from "@/lib/catalog";
 import { siteUrl } from "@/lib/format";
 import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
 
@@ -52,14 +53,19 @@ window.addEventListener('beforeinstallprompt', function (e) {
   window.dispatchEvent(new Event('jasmine-crochet:installable'));
 });`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Pages are refreshed as soon as a product is saved in the studio; this is a safety net for
+// changes made directly in the database.
+export const revalidate = 300;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const products = await getShopProducts();
   return (
     <html lang="en" className={`${fraunces.variable} ${shrikhand.variable} ${outfit.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: captureInstallPrompt }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <CartProvider>
+        <CartProvider products={products}>
           <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-linen">
             Skip to content
           </a>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
-import { ProductArt } from "@/components/ProductArt";
+import { ProductPicture } from "@/components/ProductPicture";
 import { FREE_SHIPPING_THRESHOLD_CENTS, maxQuantity } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 
@@ -92,7 +92,7 @@ export function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
-        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-linen shadow-2xl transition-transform duration-300 ease-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-linen transition-[translate,box-shadow] duration-300 ease-out ${isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full shadow-none"}`}
       >
         <header className="flex items-center justify-between border-b border-oat px-6 py-5">
           <h2 id="cart-title" className="font-display text-2xl">
@@ -129,15 +129,15 @@ export function CartDrawer() {
         ) : (
           <ul className="flex-1 divide-y divide-oat overflow-y-auto px-6">
             {lines.map((l) => {
-              const canAdd = remainingFor(l.productId) > 0;
+              const canAdd = remainingFor(l.product) > 0;
               return (
                 <li key={l.key} className="flex gap-4 py-5">
                   <Link
                     href={`/products/${l.product.slug}`}
                     onClick={close}
-                    className="h-20 w-20 shrink-0 rounded-xl bg-cream p-1.5"
+                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-cream"
                   >
-                    <ProductArt kind={l.product.kind} color={l.color.hex} className="h-full w-full" />
+                    <ProductPicture product={l.product} color={l.color} artClassName="p-1.5" decorative />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">
