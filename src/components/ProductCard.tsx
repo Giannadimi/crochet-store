@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ProductArt } from "@/components/ProductArt";
+import { ProductPicture } from "@/components/ProductPicture";
 import { AvailabilityBadge } from "@/components/AvailabilityBadge";
 import { lowestPriceCents, maxQuantity, type Product } from "@/lib/products";
 import { ClockIcon } from "@/components/ClockIcon";
@@ -21,11 +21,11 @@ export function ProductCard({ product }: { product: Product }) {
         href={href}
         className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-cream transition group-hover:shadow-[0_12px_30px_-12px_rgba(90,60,40,.35)]"
       >
-        <ProductArt
-          kind={product.kind}
-          color={color.hex}
-          label={`${product.name} in ${color.name}`}
-          className="absolute inset-0 m-auto h-[78%] w-[78%] transition duration-500 group-hover:scale-[1.04]"
+        <ProductPicture
+          product={product}
+          color={color}
+          className="transition duration-500 group-hover:scale-[1.04]"
+          artClassName="p-[11%]"
         />
         <AvailabilityBadge product={product} className="absolute left-3 top-3 bg-linen/90!" />
         {!soldOut && (

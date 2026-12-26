@@ -6,12 +6,13 @@ import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   MAX_CART_LINES,
   availabilityLabel,
+  findProduct,
   getColor,
-  getProductById,
   getSize,
   maxQuantity,
   unitPriceCents,
 } from "@/lib/products";
+import { getAllProducts } from "@/lib/catalog";
 import { getStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/format";
 
@@ -68,11 +69,14 @@ export async function POST(req: Request) {
   const perProductQty = new Map<string, number>();
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
   let subtotal = 0;
+  let longestLeadTime = 0;
 
   try {
+    // Always read the latest prices and stock, never a cached copy.
+    const catalog = await getAllProducts();
     for (const line of lines) {
-      const product = getProductById(line.productId);
-      if (!product) throw new CartError("An item in your cart is no longer available.");
+      const product = findProduct(catalog, line.productId);
+      if (!product || product.hidden) throw new CartError("An item in your cart is no longer available.");
       const color = getColor(product, line.colorId);
       const size = getSize(product, line.sizeId);
       if (!color || !size) throw new CartError(`Please re-select options for ${product.name}.`);
@@ -87,6 +91,9 @@ export async function POST(req: Request) {
         );
       }
       perProductQty.set(product.id, total);
+
+      const a = product.availability;
+      longestLeadTime = Math.max(longestLeadTime, a.type === "made-to-order" ? a.maxDays : a.shipsWithinDays);
 
       const unit = unitPriceCents(product, size);
       subtotal += unit * line.quantity;
@@ -112,12 +119,6 @@ export async function POST(req: Request) {
   }
 
   const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD_CENTS;
-  const longestLeadTime = Math.max(
-    ...lines.map((l) => {
-      const a = getProductById(l.productId)!.availability;
-      return a.type === "made-to-order" ? a.maxDays : a.shipsWithinDays;
-    }),
-  );
 
   const base = siteUrl(new URL(req.url).origin);
 

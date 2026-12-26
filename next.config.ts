@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Pin the workspace root (a stray lockfile in a parent folder can confuse detection).
   turbopack: { root: __dirname },
+  // Room for product photos (the browser shrinks them first). Vercel's own limit is 4.5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
   async headers() {
     return [
       {

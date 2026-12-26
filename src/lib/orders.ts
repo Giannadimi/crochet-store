@@ -20,6 +20,8 @@ export type OrderStatus = "pending_payment" | "paid" | "payment_failed";
  */
 export type FulfillmentStage = "received" | "making" | "packing" | "shipped" | "delivered";
 export const FULFILLMENT_STAGES: FulfillmentStage[] = ["received", "making", "packing", "shipped", "delivered"];
+/** Stages where the maker still has something to do. */
+export const OPEN_STAGES: FulfillmentStage[] = ["received", "making", "packing"];
 
 export interface StageEvent {
   stage: FulfillmentStage;
@@ -67,6 +69,19 @@ export interface FulfillmentUpdate {
   trackingUrl?: string | null;
 }
 
+export type OrderGroup = "open" | "other";
+
+export interface OrderPage {
+  orders: StoredOrder[];
+  /** The page actually returned, starting at 1. */
+  page: number;
+  total: number;
+}
+
+/** Keep a requested page inside 1..last. */
+export const clampPage = (page: number, total: number, size: number) =>
+  Math.min(Math.max(1, page), Math.max(1, Math.ceil(total / size)));
+
 export interface OrderStore {
   /** Atomic insert-if-absent. Returns true if this caller claimed the event. */
   claimEvent(eventId: string, type: string): Promise<boolean>;
@@ -84,8 +99,12 @@ export interface OrderStore {
 
   getOrder(sessionId: string): Promise<StoredOrder | null>;
   getOrderByToken(token: string): Promise<StoredOrder | null>;
-  /** Newest first. Excludes failed payments. */
-  listOrders(limit?: number): Promise<StoredOrder[]>;
+  /**
+   * One page of orders. "open": paid and still to be made or shipped, oldest first.
+   * "other": everything else except failed payments, newest first.
+   * A page past the end returns the last page.
+   */
+  pageOrders(group: OrderGroup, page: number, size: number): Promise<OrderPage>;
   /**
    * Set the stage (and optional note / tracking link) of a paid order.
    * Appends a history event when the stage changes or a note is given.

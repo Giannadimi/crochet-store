@@ -1,7 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { applyFulfillment, type OrderStore, type StoredOrder } from "@/lib/orders";
+import { applyFulfillment, OPEN_STAGES, clampPage, type OrderStore, type StoredOrder } from "@/lib/orders";
 
 /** Local-development order store: a single JSON file, writes serialised in-process. */
 
@@ -111,11 +111,15 @@ export function fileStore(): OrderStore {
       return Object.values((await load()).orders).find((o) => o.trackingToken === token) ?? null;
     },
 
-    listOrders: async (limit = 100) =>
-      Object.values((await load()).orders)
-        .filter((o) => o.status !== "payment_failed")
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, limit),
+    pageOrders: async (group, page, size) => {
+      const isOpen = (o: StoredOrder) => o.status === "paid" && OPEN_STAGES.includes(o.stage);
+      const all = Object.values((await load()).orders)
+        .filter((o) => (group === "open" ? isOpen(o) : !isOpen(o) && o.status !== "payment_failed"))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.sessionId.localeCompare(b.sessionId));
+      if (group === "open") all.reverse();
+      const p = clampPage(page, all.length, size);
+      return { orders: all.slice((p - 1) * size, p * size), page: p, total: all.length };
+    },
 
     updateFulfillment: (sessionId, update) =>
       withLock(async () => {

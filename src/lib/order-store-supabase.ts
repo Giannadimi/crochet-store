@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { applyFulfillment, type OrderStore, type StoredOrder } from "@/lib/orders";
+import { applyFulfillment, OPEN_STAGES, clampPage, type OrderStore, type StoredOrder } from "@/lib/orders";
 
 /**
  * Supabase-backed order store. Uses the service-role key, so it must only ever
@@ -123,15 +123,25 @@ export function supabaseStore(): OrderStore {
       return data ? fromRow(data as OrderRow) : null;
     },
 
-    async listOrders(limit = 100) {
-      const { data, error } = await db
-        .from("orders")
-        .select("*")
-        .neq("status", "payment_failed")
-        .order("created_at", { ascending: false })
-        .limit(limit);
+    async pageOrders(group, page, size) {
+      const query = (head: boolean) => {
+        const q = db.from("orders").select("*", { count: "exact", head });
+        return group === "open"
+          ? q.eq("status", "paid").in("stage", OPEN_STAGES)
+          : // Only paid orders ever leave "received", so a finished stage implies paid.
+            q.or("status.eq.pending_payment,and(status.eq.paid,stage.in.(shipped,delivered))");
+      };
+      // Count first: asking for a page past the end is an error in PostgREST.
+      const { count, error: countError } = await query(true);
+      if (countError) throw countError;
+      const total = count ?? 0;
+      const p = clampPage(page, total, size);
+      const { data, error } = await query(false)
+        .order("created_at", { ascending: group === "open" })
+        .order("session_id")
+        .range((p - 1) * size, p * size - 1);
       if (error) throw error;
-      return (data as OrderRow[]).map(fromRow);
+      return { orders: (data as OrderRow[]).map(fromRow), page: p, total };
     },
 
     async updateFulfillment(sessionId, update) {

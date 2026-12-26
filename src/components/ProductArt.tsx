@@ -4,7 +4,7 @@ import type { ProductKind } from "@/lib/products";
 /**
  * Illustrated stand-in for product photography: a silhouette per product type,
  * filled with the selected yarn colour and a crochet-stitch texture.
- * Swap for <Image> once you have real photos (see Product.image).
+ * Shown by ProductPicture for products that have no photos.
  */
 export function ProductArt({
   kind,

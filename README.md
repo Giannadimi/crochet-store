@@ -31,10 +31,11 @@ npm install -D typescript @types/node @types/react @types/react-dom tailwindcss 
 | `STRIPE_SECRET_KEY` | `sk_test_…`, server only |
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` from `stripe listen` or the Dashboard endpoint |
 | `NEXT_PUBLIC_SITE_URL` | Base URL for success/cancel redirects, e.g. `https://shop.example.com` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Production order store (run `supabase/migrations/0001_orders.sql`) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Production store for orders, products and photos (run every file in `supabase/migrations/` in order) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional order-confirmation emails |
+| `ORDER_NOTIFY_EMAIL` | Where "New order" emails go (needs Resend set up); comma-separate several |
 
-Without Supabase, orders are written to `.data/orders.json`. That only works for local development.
+Without Supabase, orders, products and photos are written to `.data/`. That only works for local development.
 
 ## Project layout
 
@@ -51,11 +52,13 @@ src/
     layout.tsx, page.tsx, globals.css
   components/                      # CartProvider (localStorage), CartDrawer, InstallPrompt, ProductDetail, …
   lib/
-    products.ts                    # Catalog + types: the single source of truth for prices and stock
+    catalog.ts                     # Loads and saves products: the single source of truth for prices and stock
+    seed-products.ts               # Starting products; studio edits override them by id
+    products.ts, product-draft.ts  # Product types and helpers; studio form validation
     stripe.ts, orders.ts, order-store-*.ts, email.ts, format.ts
 public/sw.js                       # Service worker (network-first pages, cache-first static assets)
 public/icons/                      # 192, 512, maskable 512, apple-touch-icon (npm run icons)
-supabase/migrations/0001_orders.sql
+supabase/migrations/               # Run in order: orders, order tracking, products
 ```
 
 ## Order tracker & studio
@@ -72,6 +75,20 @@ Update orders in the studio at `/admin`:
 2. In production, also run `supabase/migrations/0002_order_tracking.sql`.
 3. Open `/admin`, sign in, pick an order, choose its stage and optionally add a note or tracking link.
    With "Email the customer" ticked (and Resend configured), they get an update email.
+
+### Products
+
+Add and edit products at `/admin/products`. Changes show in the shop straight away.
+
+- In production, run `supabase/migrations/0003_products.sql` and `0004_product_stock.sql` first. They create
+  the `products` table, the public `product-images` bucket and the stock counter. Until then the shop
+  keeps showing the starting products.
+- The starting products live in `src/lib/seed-products.ts`. Editing one in the studio saves a copy that
+  replaces it.
+- Products are hidden rather than deleted, because past orders still refer to them.
+- Stock goes down once when an order is paid (for made-to-order pieces, it counts how many you can take
+  on). Unpaid checkouts don't reserve stock, so two people can buy the last piece at the same moment; the
+  "New order" email warns you if that happens. Refunds don't add stock back.
 
 ## Testing webhooks locally
 

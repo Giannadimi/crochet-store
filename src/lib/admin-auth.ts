@@ -30,9 +30,15 @@ export async function isAdmin(): Promise<boolean> {
   return !!value && safeEqual(value, sessionValue());
 }
 
-/** Use at the top of every admin page and action. */
-export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) redirect("/admin/login");
+/** Where to go after signing in. Only studio pages are allowed, never an outside address. */
+export function safeReturnPath(next: unknown): string {
+  return typeof next === "string" && /^\/admin\/(?:orders|products)(\/[\w%-]+)?$/.test(next) ? next : "/admin/orders";
+}
+
+/** Use at the top of every admin page and action. `returnTo` is opened after signing in. */
+export async function requireAdmin(returnTo?: string): Promise<void> {
+  if (await isAdmin()) return;
+  redirect(returnTo ? `/admin/login?next=${encodeURIComponent(returnTo)}` : "/admin/login");
 }
 
 export async function checkPasswordAndSignIn(password: string): Promise<boolean> {
@@ -40,7 +46,8 @@ export async function checkPasswordAndSignIn(password: string): Promise<boolean>
   (await cookies()).set(COOKIE, sessionValue(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    // "lax" so links from the new-order email open signed in; cross-site POSTs still don't get the cookie.
+    sameSite: "lax",
     path: "/",
     maxAge: MAX_AGE,
   });
