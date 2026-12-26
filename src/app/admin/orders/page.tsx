@@ -17,7 +17,8 @@ const isOpen = (o: StoredOrder) => o.status === "paid" && OPEN_STAGES.includes(o
 function shipByLabel(catalog: Product[], o: StoredOrder): { text: string; late: boolean } | null {
   const shipBy = isOpen(o) ? expectedShipBy(catalog, o) : null;
   if (!shipBy) return null;
-  const late = shipBy < new Date();
+  // The whole ship-by day still counts as on time.
+  const late = new Date(shipBy).setHours(23, 59, 59, 999) < Date.now();
   return { text: `${formatDate(shipBy)}${late ? " (late)" : ""}`, late };
 }
 
