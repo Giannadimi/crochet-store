@@ -31,8 +31,8 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
 
       <ul className="mt-6 divide-y divide-oat overflow-hidden rounded-2xl border border-oat bg-white">
         {all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => (
-          <li key={p.id}>
-            <Link href={`/admin/products/${p.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-linen">
+          <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 hover:bg-linen">
+            <Link href={`/admin/products/${p.id}`} className="flex min-w-0 flex-1 basis-64 items-center gap-4">
               <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-cream">
                 <ProductPicture product={p} color={p.colors[0]} artClassName="p-1.5" decorative />
               </span>
@@ -54,6 +54,15 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 )}
               </span>
             </Link>
+            <span className="ml-auto flex w-36 shrink-0 items-center justify-end gap-2">
+              {/* Hidden products have no page in the shop to look at. */}
+              {!p.hidden && (
+                <Link href={`/products/${p.slug}`} target="_blank" aria-label={`View ${p.name} in the shop`} className="px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink hover:underline">
+                  View ↗
+                </Link>
+              )}
+              <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.name}`} className="btn-secondary px-4 py-2 text-sm">Edit</Link>
+            </span>
           </li>
         ))}
       </ul>
