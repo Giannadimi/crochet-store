@@ -2,16 +2,70 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkPasswordAndSignIn, requireAdmin, safeReturnPath, signOut } from "@/lib/admin-auth";
+import {
+  checkPasswordAndSignIn,
+  isSetupPassword,
+  needsOwner,
+  normaliseEmail,
+  requireStaff,
+  safeReturnPath,
+  signOut,
+  startSession,
+} from "@/lib/admin-auth";
+import { EmailTakenError, hashPassword, staffStore, type StaffRow } from "@/lib/staff-store";
+import { checkNewPassword, checkPerson } from "@/lib/staff-input";
 import { FULFILLMENT_STAGES, orders, type FulfillmentStage } from "@/lib/orders";
 import { sendStageUpdate, type StageEmailResult } from "@/lib/email";
 
-export async function loginAction(_prev: { error?: string } | undefined, form: FormData) {
-  // Small fixed delay slows down password guessing.
-  await new Promise((r) => setTimeout(r, 600));
-  const ok = await checkPasswordAndSignIn(String(form.get("password") ?? ""));
-  if (!ok) return { error: "That password isn't right." };
+/** Small fixed delay slows down password guessing. */
+const pause = () => new Promise((r) => setTimeout(r, 600));
+
+export interface LoginState {
+  error: string;
+  email: string;
+}
+
+export async function loginAction(_prev: LoginState | undefined, form: FormData): Promise<LoginState> {
+  await pause();
+  const email = normaliseEmail(form.get("email"));
+  const ok = await checkPasswordAndSignIn(email, String(form.get("password") ?? "").slice(0, 1000));
+  if (!ok) return { error: "That email and password don't match an account.", email };
   redirect(safeReturnPath(form.get("next")));
+}
+
+export interface SetupState {
+  error: string;
+  name: string;
+  email: string;
+}
+
+/** Creates the owner account. Only works with ADMIN_PASSWORD, and only while there is no owner. */
+export async function setupAction(_prev: SetupState | undefined, form: FormData): Promise<SetupState> {
+  await pause();
+  const person = { name: String(form.get("name") ?? "").trim(), email: normaliseEmail(form.get("email")) };
+  const password = String(form.get("password") ?? "");
+  const fail = (error: string): SetupState => ({ error, ...person });
+
+  if (!isSetupPassword(String(form.get("setupPassword") ?? ""))) return fail("The setup password isn't right.");
+  if (!(await needsOwner())) return fail("The studio already has an owner. Reload this page to sign in.");
+  const problem = checkPerson(person) ?? checkNewPassword(password, String(form.get("confirm") ?? ""));
+  if (problem) return fail(problem);
+
+  let owner: StaffRow;
+  try {
+    owner = await staffStore().add({
+      ...person,
+      role: "owner",
+      password_hash: await hashPassword(password),
+      must_change_password: false,
+    });
+  } catch (err) {
+    if (err instanceof EmailTakenError) return fail("That email already has an account.");
+    console.error("[admin] owner setup failed", err);
+    return fail("The account couldn't be created. Please try again.");
+  }
+  await startSession(owner);
+  redirect("/admin");
 }
 
 export async function logoutAction() {
@@ -33,7 +87,7 @@ export async function updateOrderAction(
 ): Promise<UpdateOrderState | undefined> {
   const sessionId = String(form.get("sessionId") ?? "");
   const orderPath = `/admin/orders/${encodeURIComponent(sessionId)}`;
-  await requireAdmin(orderPath);
+  await requireStaff("orders", orderPath);
 
   const stage = String(form.get("stage") ?? "") as FulfillmentStage;
   const note = String(form.get("note") ?? "").slice(0, 600);

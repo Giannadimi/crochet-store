@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { getAllProducts } from "@/lib/catalog";
 import { toDraft } from "@/lib/product-draft";
 import { ProductForm } from "../ProductForm";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: 
 
 export default async function EditProductPage({ params, searchParams }: Props) {
   const { id } = await params;
-  await requireAdmin(`/admin/products/${id}`);
+  await requireStaff("products", `/admin/products/${id}`);
   const product = (await getAllProducts()).find((p) => p.id === id);
   if (!product) notFound();
   const { saved } = await searchParams;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { OPEN_STAGES, orders, type StoredOrder } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
 import { expectedShipBy, formatDate, stageInfo } from "@/lib/tracking";
@@ -24,7 +24,7 @@ const PAGE_SIZE = 20;
 type Search = Promise<{ queue?: string | string[]; other?: string | string[] }>;
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Search }) {
-  await requireAdmin();
+  const staff = await requireStaff("orders");
   const q = await searchParams;
   const [open, other, catalog] = await Promise.all([
     orders().pageOrders("open", parsePage(q.queue), PAGE_SIZE),
@@ -36,7 +36,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <AdminHeader title="Orders" current="orders" />
+      <AdminHeader staff={staff} title="Orders" current="orders" />
 
       <OrderTable id="queue" title={`To make & ship (${open.total})`} rows={open.orders} catalog={catalog} empty="Nothing in the queue. Time for a coffee ☕" />
       <Pager label="Orders to make and ship" page={open.page} total={open.total} size={PAGE_SIZE} href={(p) => href(p, other.page, "queue")} />

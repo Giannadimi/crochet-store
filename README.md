@@ -58,7 +58,7 @@ src/
     stripe.ts, orders.ts, order-store-*.ts, email.ts, format.ts
 public/sw.js                       # Service worker (network-first pages, cache-first static assets)
 public/icons/                      # 192, 512, maskable 512, apple-touch-icon (npm run icons)
-supabase/migrations/               # Run in order: orders, order tracking, products, stock, server access
+supabase/migrations/               # Run in order: orders, order tracking, products, stock, server access, staff
 ```
 
 ## Order tracker & studio
@@ -72,9 +72,28 @@ Update orders in the studio at `/admin`:
 
 1. Set `ADMIN_PASSWORD` (long and random) and `ORDER_LINK_SECRET` (`openssl rand -base64 32`).
    Set `ORDER_LINK_SECRET` once and don't change it, because changing it breaks links already emailed.
-2. In production, also run `supabase/migrations/0002_order_tracking.sql`.
-3. Open `/admin`, sign in, pick an order, choose its stage and optionally add a note or tracking link.
+2. In production, run every file in `supabase/migrations/` in order.
+3. Open `/admin`. The first time, enter `ADMIN_PASSWORD` and create the owner account with your own email and
+   password. After that, `ADMIN_PASSWORD` can't be used to sign in, but keep it set: the studio needs it, and
+   changing it signs everyone out.
+4. Sign in, pick an order, choose its stage and optionally add a note or tracking link.
    With "Email the customer" ticked (and Resend configured), they get an update email.
+
+### Team and roles
+
+The owner adds people at `/admin/team`. Each person gets a temporary password, shown once, and has to replace
+it when they first sign in. They can change it later under **My account**.
+
+| Role | Can open |
+| --- | --- |
+| Owner | Orders, products and the team |
+| Manager | Orders and products |
+| Orders | Orders only |
+| Products | Products only |
+
+Role changes, password resets and removals apply straight away. Roles are defined in `src/lib/roles.ts`.
+If the only owner forgets their password, delete their row from the `staff` table in Supabase (or from
+`.data/staff.json` locally) and open `/admin` to create the owner account again.
 
 ### Products
 

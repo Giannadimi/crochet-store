@@ -4,16 +4,16 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
-import { isAdmin } from "@/lib/admin-auth";
+import { hasAccess } from "@/lib/admin-auth";
 import { getAllProducts, isOwnPhoto, productStore } from "@/lib/catalog";
 import { DraftError, parseDraft } from "@/lib/product-draft";
 import type { Product } from "@/lib/products";
 
 // Returned as an error rather than a redirect, so an expired login doesn't throw away a filled-in form.
-const SIGNED_OUT = "You've been signed out. Sign in again in another tab, then come back here and retry.";
+const SIGNED_OUT = "You've been signed out, or your role no longer includes products. Sign in again in another tab, then come back here and retry.";
 
 export async function uploadPhotoAction(form: FormData): Promise<{ url: string } | { error: string }> {
-  if (!(await isAdmin())) return { error: SIGNED_OUT };
+  if (!(await hasAccess("products"))) return { error: SIGNED_OUT };
   const file = form.get("photo");
   if (!(file instanceof File) || file.size === 0) return { error: "No photo was received. Please try again." };
 
@@ -47,7 +47,7 @@ export async function uploadPhotoAction(form: FormData): Promise<{ url: string }
  * something may have sold while the form was open.
  */
 export async function saveProductAction(id: string | null, draft: unknown, stockChanged: boolean): Promise<{ error: string }> {
-  if (!(await isAdmin())) return { error: SIGNED_OUT };
+  if (!(await hasAccess("products"))) return { error: SIGNED_OUT };
 
   let product: Product;
   try {

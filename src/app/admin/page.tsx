@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
+import { requireSignedIn } from "@/lib/admin-auth";
+import { homePath } from "@/lib/roles";
 
-export default function AdminIndex() {
-  redirect("/admin/orders");
+export const dynamic = "force-dynamic";
+
+export default async function AdminIndex() {
+  redirect(homePath((await requireSignedIn()).role));
 }

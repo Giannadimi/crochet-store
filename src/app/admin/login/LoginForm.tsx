@@ -2,24 +2,18 @@
 
 import { useActionState } from "react";
 import { loginAction } from "@/app/admin/actions";
+import { StudioField } from "@/components/StudioField";
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(loginAction, undefined);
   return (
     <form action={action} className="mt-6 space-y-4">
       <input type="hidden" name="next" value={next} />
-      <label className="block">
-        <span className="text-sm font-medium">Password</span>
-        <input
-          name="password"
-          type="password"
-          required
-          autoComplete="current-password"
-          className="mt-1 w-full rounded-xl border border-oat-dark bg-white px-4 py-3 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
-        />
-      </label>
+      <StudioField label="Email" name="email" type="email" autoComplete="username" defaultValue={state?.email} />
+      <StudioField label="Password" name="password" type="password" autoComplete="current-password" />
       {state?.error && <p role="alert" className="text-sm text-accent-dark">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+      <p className="text-xs text-ink-soft">Forgot your password? Ask the shop owner to reset it.</p>
     </form>
   );
 }

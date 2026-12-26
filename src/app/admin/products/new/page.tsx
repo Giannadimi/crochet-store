@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { toDraft } from "@/lib/product-draft";
 import { ProductForm } from "../ProductForm";
 
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Add a product" };
 export const dynamic = "force-dynamic";
 
 export default async function NewProductPage() {
-  await requireAdmin("/admin/products/new");
+  await requireStaff("products", "/admin/products/new");
   return (
     <div>
       <Link href="/admin/products" className="text-sm text-ink-soft hover:text-ink">← All products</Link>

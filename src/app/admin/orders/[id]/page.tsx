@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { orders } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
 import { getAllProducts } from "@/lib/catalog";
@@ -25,7 +25,7 @@ const SAVED: Record<string, { text: string; warning: boolean }> = {
 
 export default async function AdminOrderPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { id } = await params;
-  await requireAdmin(`/admin/orders/${encodeURIComponent(decodeURIComponent(id))}`);
+  await requireStaff("orders", `/admin/orders/${encodeURIComponent(decodeURIComponent(id))}`);
   const { saved } = await searchParams;
   const order = await orders().getOrder(decodeURIComponent(id));
   if (!order) notFound();
