@@ -62,18 +62,18 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
         )}
       </div>
 
-      <div className="mx-auto w-full max-w-2xl px-5 pb-10 pt-8 md:px-12 md:pb-20 md:pt-32">
+      <div className="mx-auto w-full max-w-xl px-5 pb-10 pt-7 md:px-10 md:pb-16 md:pt-28">
         {breadcrumb}
-        <h1 className="mt-4 font-display text-4xl leading-none md:text-5xl">{product.name}</h1>
-        {product.tagline && <p className="mt-3 text-lg leading-snug">{product.tagline}</p>}
-        <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-2xl font-semibold">{formatPrice(price)}</span>
-          <span className="rounded-full bg-butter px-3 py-1 text-sm font-semibold">{availabilityLabel(product.availability)}</span>
+        <h1 className="title mt-3">{product.name}</h1>
+        {product.tagline && <p className="mt-2 text-ink-soft">{product.tagline}</p>}
+        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="text-xl font-semibold">{formatPrice(price)}</span>
+          <span className="rounded-full bg-butter px-3 py-1 text-xs font-medium">{availabilityLabel(product.availability)}</span>
         </p>
 
         {/* Colour */}
-        <fieldset className="mt-8">
-          <legend className="font-semibold">
+        <fieldset className="mt-7">
+          <legend className="text-sm font-semibold">
             Colour: <span className="font-normal text-ink-soft">{color.name}</span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-2.5">
@@ -88,7 +88,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
                   className="peer sr-only"
                 />
                 <span
-                  className="block h-11 w-11 rounded-full border border-ink/25 ring-offset-2 ring-offset-linen transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent"
+                  className="block h-9 w-9 rounded-full border border-ink/25 ring-offset-2 ring-offset-linen transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent"
                   style={{ backgroundColor: c.hex }}
                 />
                 <span className="sr-only">{c.name}</span>
@@ -99,8 +99,8 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
 
         {/* Size / fit */}
         {!oneSize && (
-          <fieldset className="mt-7">
-            <legend className="font-semibold">Size &amp; fit</legend>
+          <fieldset className="mt-6">
+            <legend className="text-sm font-semibold">Size &amp; fit</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {product.sizes.map((s) => (
                 <label key={s.id} className="cursor-pointer">
@@ -112,7 +112,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
                     onChange={() => setSize(s)}
                     className="peer sr-only"
                   />
-                  <span className="block min-w-16 rounded-full border-2 border-ink px-5 py-2.5 text-center font-semibold transition hover:bg-butter peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                  <span className="block min-w-14 rounded-full border-[1.5px] border-ink px-4 py-2.5 text-center text-sm font-medium transition hover:bg-butter peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {s.label}
                     {s.priceDeltaCents ? <span className="ml-1 opacity-70">+{formatPrice(s.priceDeltaCents)}</span> : null}
                   </span>
@@ -125,8 +125,8 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
         {oneSize && product.dimensions && <p className="mt-6 text-sm text-ink-soft">Size: {product.dimensions}</p>}
 
         {/* Quantity + add */}
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-full border-2 border-ink">
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="flex items-center rounded-full border-[1.5px] border-ink">
             <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity - 1)} disabled={quantity <= 1} aria-label="Decrease quantity">−</button>
             <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label="Quantity">{quantity}</span>
             <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity + 1)} disabled={quantity >= remaining} aria-label="Increase quantity">+</button>
@@ -143,20 +143,20 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
         </div>
 
         {/* The work behind the price: the clearest difference from mass-made knitwear. */}
-        <div className="mt-8 flex items-center gap-5 rounded-[1.75rem] bg-pink p-5">
-          <span className="relative grid h-24 w-24 shrink-0 place-items-center">
+        <div className="mt-8 flex items-center gap-4 rounded-3xl bg-pink p-4">
+          <span className="relative grid h-18 w-18 shrink-0 place-items-center">
             <Flower outline="#0a3d2c" className="absolute inset-0 h-full w-full text-ink" />
-            <span className="relative text-center text-2xl font-semibold leading-none text-white">{product.hoursToMake}<span className="text-base"> h</span></span>
+            <span className="relative text-center text-lg font-semibold leading-none text-white">{product.hoursToMake}<span className="text-xs"> h</span></span>
           </span>
-          <p className="leading-snug">
-            <strong className="block text-lg">{hoursLabel(product.hoursToMake).replace(/^./, (c) => c.toUpperCase())} of hand-crocheting</strong>
+          <p className="text-sm leading-normal">
+            <strong className="block text-base font-semibold">{hoursLabel(product.hoursToMake).replace(/^./, (c) => c.toUpperCase())} of hand-crocheting</strong>
             Every stitch is made by hand, never by machine, so no two pieces are exactly alike.
           </p>
         </div>
 
         <p className="mt-8 whitespace-pre-line leading-relaxed">{product.description}</p>
 
-        <div className="mt-8 divide-y-2 divide-ink border-y-2 border-ink">
+        <div className="mt-8 divide-y divide-oat-dark border-y border-oat-dark">
           {(product.fiber || product.care.length > 0) && (
           <details className="group py-4" open>
             <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">

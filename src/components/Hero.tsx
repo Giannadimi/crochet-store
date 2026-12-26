@@ -19,29 +19,29 @@ export function Hero({ products }: { products: Product[] }) {
   const [tone, setTone] = useState<(typeof TONES)[number]>(TONES[0]);
   return (
     <section className="relative -mt-28 overflow-hidden" style={{ backgroundColor: tone.bg, color: tone.text }}>
-      <div className="mx-auto grid max-w-[90rem] items-center gap-4 px-5 pb-10 pt-28 md:min-h-[min(100svh,56rem)] md:grid-cols-[1.05fr_1fr] md:px-10 md:pt-24">
+      <div className="wrap grid items-center gap-4 pb-10 pt-28 md:min-h-[min(88svh,42rem)] md:grid-cols-2 md:pt-28">
         <div className="relative z-10">
-          <h1 className="font-display whitespace-nowrap text-[clamp(3.25rem,6.2vw,6rem)] leading-[0.95]">
+          <h1 className="title-hero whitespace-nowrap">
             Hooked
             <br />
             by hand
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-snug">
+          <p className="mt-5 max-w-md text-lg leading-normal">
             Crochet tops, hats, cardigans and little things. Made one stitch at a time, never by machine.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="#shop" className="rounded-full px-6 py-3.5 font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>Shop everything</Link>
-            <Link href="/?category=made-to-order#shop" className="rounded-full border-2 border-current px-6 py-3 font-semibold hover:underline">
+            <Link href="#shop" className="rounded-full px-6 py-3 text-[0.9375rem] font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>Shop everything</Link>
+            <Link href="/?category=made-to-order#shop" className="rounded-full border-[1.5px] border-current px-6 py-3 text-[0.9375rem] font-semibold hover:underline">
               Made to order
             </Link>
           </div>
           <div className="mt-8 flex items-center gap-3">
-            <span className="text-sm font-semibold" id="paint">Paint it</span>
+            <span className="text-sm font-medium" id="paint">Paint it</span>
             <div role="group" aria-labelledby="paint" className="flex">
               {TONES.map((t) => (
                 <button key={t.id} onClick={() => setTone(t)} aria-pressed={t.id === tone.id} aria-label={t.name} className="group grid h-11 w-11 place-items-center">
                   <span
-                    className="h-7 w-7 rounded-full border-[3px] border-white outline-2 outline-transparent transition group-hover:scale-110 group-aria-pressed:scale-110 group-aria-pressed:outline-current"
+                    className="h-6 w-6 rounded-full border-2 border-white outline-2 outline-transparent transition group-hover:scale-110 group-aria-pressed:scale-110 group-aria-pressed:outline-current"
                     style={{ backgroundColor: t.bg }}
                   />
                 </button>
@@ -50,7 +50,7 @@ export function Hero({ products }: { products: Product[] }) {
           </div>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[44rem]">
+        <div className="relative mx-auto aspect-square w-full max-w-[32rem]">
           <span className="absolute -inset-[16%] block md:-inset-[20%]" style={{ color: tone.petals }}>
             <Flower outline={tone.outline} className="h-full w-full motion-safe:animate-[spin_70s_linear_infinite]" />
           </span>

@@ -53,18 +53,18 @@ const TOPICS: { id: string; title: string; body: string[] }[] = [
 export default function HelpPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 pt-6">
-      <h1 className="font-display text-4xl md:text-5xl">Help</h1>
+      <h1 className="title">Help</h1>
       <div className="mt-8 divide-y divide-oat-dark border-y border-oat-dark">
         {TOPICS.map((t) => (
-          <section key={t.id} id={t.id} className="scroll-mt-28 py-7 md:grid md:grid-cols-[12rem_1fr] md:gap-8">
-            <h2 className="text-lg font-semibold">{t.title}</h2>
+          <section key={t.id} id={t.id} className="scroll-mt-28 py-6 md:grid md:grid-cols-[12rem_1fr] md:gap-8">
+            <h2 className="font-semibold">{t.title}</h2>
             <div className="mt-2 space-y-3 leading-relaxed md:mt-0">
               {t.body.map((p) => <p key={p}>{p}</p>)}
             </div>
           </section>
         ))}
-        <section id="contact" className="scroll-mt-28 py-7 md:grid md:grid-cols-[12rem_1fr] md:gap-8">
-          <h2 className="text-lg font-semibold">Contact</h2>
+        <section id="contact" className="scroll-mt-28 py-6 md:grid md:grid-cols-[12rem_1fr] md:gap-8">
+          <h2 className="font-semibold">Contact</h2>
           <p className="mt-2 leading-relaxed md:mt-0">
             Message us on Instagram at{" "}
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">@jasmine.crochet.gr</a>.

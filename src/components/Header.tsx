@@ -115,14 +115,14 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
                 ref={i === 0 ? first : undefined}
                 href={n.href}
                 onClick={onClose}
-                className="block py-2 font-display text-4xl leading-tight"
+                className="block py-2 font-display text-[1.75rem] leading-tight"
               >
                 {n.label}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between px-6 pb-8 pt-8 font-semibold">
+        <div className="flex items-center justify-between px-6 pb-8 pt-8 text-[0.9375rem] font-medium">
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             @jasmine.crochet.gr
           </a>

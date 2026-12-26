@@ -13,13 +13,13 @@ export function HoursChart({ products }: { products: Product[] }) {
     <ul>
       {rows.map((p) => (
         <li key={p.id}>
-          <Link href={`/products/${p.slug}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-t border-white/20 py-3 md:grid-cols-[13rem_minmax(0,1fr)_5rem]">
-            <span className="font-semibold group-hover:underline">{p.name}</span>
+          <Link href={`/products/${p.slug}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 border-t border-white/20 py-2.5 text-[0.9375rem] md:grid-cols-[12rem_minmax(0,1fr)_3.5rem]">
+            <span className="font-medium group-hover:underline">{p.name}</span>
             <span className="col-span-2 row-start-2 flex items-center md:col-span-1 md:row-auto">
               <span className="h-5 min-w-7" style={{ width: `${(p.hoursToMake / max) * 100}%`, backgroundImage: YARN }} />
-              <Flower className="-ml-1 h-7 w-7 shrink-0 text-butter transition duration-500 group-hover:rotate-180" />
+              <Flower className="-ml-1 h-6 w-6 shrink-0 text-butter transition duration-500 group-hover:rotate-180" />
             </span>
-            <span className="text-right font-semibold tabular-nums">{p.hoursToMake} h</span>
+            <span className="text-right font-medium tabular-nums">{p.hoursToMake} h</span>
           </Link>
         </li>
       ))}

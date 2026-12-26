@@ -64,15 +64,15 @@ export function Catalog({ products }: { products: Product[] }) {
 
   return (
     <div>
-      <h2 className="font-display text-4xl leading-none md:text-5xl">The goods</h2>
-      <div className="-mx-4 mb-8 mt-8 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mb-12 md:flex-wrap md:px-0" role="tablist" aria-label="Filter products">
+      <h2 className="title">The goods</h2>
+      <div className="-mx-5 mb-8 mt-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:mb-10 md:flex-wrap md:px-0" role="tablist" aria-label="Filter products">
         {TABS.map((t) => (
           <button
             key={t.id}
             role="tab"
             aria-selected={filter === t.id}
             onClick={() => choose(t.id)}
-            className={`shrink-0 rounded-full border-2 border-ink px-4 py-2 text-[0.9375rem] font-semibold transition ${
+            className={`shrink-0 rounded-full border-[1.5px] border-ink px-4 py-2 text-sm font-medium transition ${
               filter === t.id ? "bg-ink text-white" : "hover:bg-butter"
             }`}
           >
@@ -82,13 +82,13 @@ export function Catalog({ products }: { products: Product[] }) {
         ))}
       </div>
       {filter === "made-to-order" && (
-        <p className="mb-10 max-w-2xl">
+        <p className="mb-8 max-w-2xl">
           These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is
           shown on each piece, and we email you tracking as soon as it ships.
         </p>
       )}
       {visible.length === 0 && <p className="text-ink-soft">Nothing here right now. New pieces are on the way.</p>}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-6 md:gap-y-14 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:gap-x-5 md:gap-y-12 lg:grid-cols-4">
         {visible.map((p, i) => (
           <ProductCard key={p.id} product={p} tone={toneAt(i)} />
         ))}
@@ -98,20 +98,20 @@ export function Catalog({ products }: { products: Product[] }) {
   );
 }
 
-/** Fills whatever space is left in the last row: rows of two on phones, three on wide screens. */
+/** Fills whatever space is left in the last row: rows of two on phones, four on wide screens. */
 function InstagramTile({ count }: { count: number }) {
   const small = count % 2 === 1 ? "flex" : "hidden";
-  const wide = ["lg:hidden", "lg:flex lg:col-span-2", "lg:flex"][count % 3];
+  const wide = ["lg:hidden", "lg:flex lg:col-span-3", "lg:flex lg:col-span-2", "lg:flex"][count % 4];
   return (
     <a
       href={INSTAGRAM_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${small} ${wide} group relative min-h-56 flex-col justify-end self-stretch overflow-hidden rounded-[1.75rem] bg-magenta p-5 text-ink md:rounded-[2.5rem] md:p-7`}
+      className={`${small} ${wide} group relative min-h-56 flex-col justify-end self-stretch overflow-hidden rounded-3xl bg-magenta p-5 text-ink`}
     >
-      <Flower outline="#ffa2dc" className="absolute -right-[28%] -top-[22%] w-[120%] max-w-xl text-butter transition-transform duration-1000 motion-safe:group-hover:rotate-[72deg]" />
-      <span className="relative font-display text-2xl leading-none md:text-3xl">See what&apos;s on the hook</span>
-      <span className="relative mt-3 break-words text-sm font-semibold underline underline-offset-4">@jasmine.crochet.gr</span>
+      <Flower outline="#ffa2dc" className="absolute -right-[28%] -top-[22%] w-[120%] max-w-sm text-butter transition-transform duration-1000 motion-safe:group-hover:rotate-[72deg]" />
+      <span className="relative title-sm">See what&apos;s on the hook</span>
+      <span className="relative mt-2 break-words text-sm font-medium underline underline-offset-4">@jasmine.crochet.gr</span>
     </a>
   );
 }

@@ -21,8 +21,8 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
 
   if (!order || order.status === "payment_failed") {
     return (
-      <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <h1 className="font-display text-4xl">We&apos;re still confirming this order</h1>
+      <div className="mx-auto max-w-lg px-5 py-16 md:py-20 text-center">
+        <h1 className="title">We&apos;re still confirming this order</h1>
         <p className="mt-4 text-ink-soft">
           If you&apos;ve just paid, give it a minute and refresh. Your order page appears as soon as your payment is
           confirmed. If this keeps happening, reply to your confirmation email and we&apos;ll help.
@@ -47,9 +47,9 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
   const awaitingPayment = order.status === "pending_payment";
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
+    <div className="mx-auto max-w-3xl px-5 py-10 md:py-14">
       <p className="eyebrow text-magenta-deep">Order {order.sessionId.slice(-8).toUpperCase()}</p>
-      <h1 className="mt-3 font-display text-4xl leading-tight md:text-4xl md:text-5xl">
+      <h1 className="mt-3 title">
         {firstName ? `${firstName}, your` : "Your"} order is <em className="text-accent">{awaitingPayment ? "awaiting payment" : stages[currentIndex].headline}</em>
       </h1>
 
@@ -61,20 +61,20 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
         shipBy &&
         order.stage !== "shipped" &&
         order.stage !== "delivered" && (
-          <p className="mt-4 text-lg text-ink-soft">
+          <p className="mt-3 text-ink-soft">
             Expected to ship by <strong className="text-ink">{formatDate(shipBy)}</strong>
           </p>
         )
       )}
 
       {/* Timeline */}
-      <ol className="mt-12">
+      <ol className="mt-10">
         {stages.map((s, i) => {
           const done = !awaitingPayment && i < currentIndex;
           const current = !awaitingPayment && i === currentIndex;
           const at = reachedAt(s.id);
           return (
-            <li key={s.id} className="relative flex gap-5 pb-10 last:pb-0">
+            <li key={s.id} className="relative flex gap-5 pb-8 last:pb-0">
               {i < stages.length - 1 && (
                 <span
                   aria-hidden
@@ -93,9 +93,9 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
                 {done ? "✓" : i + 1}
               </span>
               <div className="pt-0.5">
-                <p className={`font-display text-xl ${!done && !current ? "text-ink-soft" : ""}`}>
+                <p className={`font-semibold ${!done && !current ? "text-ink-soft" : ""}`}>
                   {s.title}
-                  {current && <span className="ml-2 align-middle text-xs font-sans font-semibold uppercase tracking-wider text-magenta-deep">Now</span>}
+                  {current && <span className="ml-2 align-middle text-xs font-semibold text-magenta-deep">Now</span>}
                 </p>
                 {(done || current) && (
                   <p className="mt-1 text-sm text-ink-soft">
@@ -121,7 +121,7 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
       </ol>
 
       {/* Items */}
-      <section className="mt-14 rounded-3xl border border-oat bg-white p-6">
+      <section className="mt-10 rounded-3xl border border-oat bg-white p-6">
         <h2 className="eyebrow text-ink-soft">What you ordered</h2>
         <ul className="mt-3 divide-y divide-oat">
           {order.lines.map((l, i) => (

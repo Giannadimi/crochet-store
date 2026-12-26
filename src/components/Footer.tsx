@@ -26,20 +26,20 @@ const COLUMNS = [
 ] as const;
 
 const heading = "font-semibold";
-const list = "mt-4 space-y-2.5 text-[0.9375rem]";
+const list = "mt-4 space-y-2.5";
 const link = "underline-offset-4 hover:underline";
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-butter in-[body:has([data-flush])]:mt-0">
-      <div className="mx-auto max-w-[90rem] px-5 md:px-10">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:py-16">
+    <footer className="mt-16 bg-butter md:mt-20 in-[body:has([data-flush])]:mt-0 md:in-[body:has([data-flush])]:mt-0">
+      <div className="wrap">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 text-sm md:grid-cols-[1.6fr_1fr_1fr_1fr] md:py-14">
           <div className="col-span-2 md:col-span-1">
             {/* The stamp fills under half of its file, so the frame zooms in on it without cutting the text. */}
-            <Link href="/" className="block h-44 w-44 overflow-hidden" aria-label="Jasmine Crochet home">
-              <Image {...LOGOS.stampGreen} alt="" sizes="352px" className="h-full w-full scale-200" />
+            <Link href="/" className="block h-36 w-36 overflow-hidden" aria-label="Jasmine Crochet home">
+              <Image {...LOGOS.stampGreen} alt="" sizes="288px" className="h-full w-full scale-200" />
             </Link>
-            <p className="mt-3 max-w-60 text-[0.9375rem]">Crochet clothes and accessories, handmade in small batches.</p>
+            <p className="mt-3 max-w-60">Crochet clothes and accessories, handmade in small batches.</p>
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
@@ -59,7 +59,7 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <div className="flex flex-col gap-1 border-t border-ink/20 py-5 text-sm sm:flex-row sm:justify-between">
+        <div className="flex flex-col gap-1 border-t border-ink/20 py-5 text-xs sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Jasmine Crochet</p>
           <p>Secure payment by Stripe</p>
         </div>

@@ -31,8 +31,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
 
   if (!session || session.status !== "complete") {
     return (
-      <div className="mx-auto max-w-lg px-5 py-24 text-center">
-        <h1 className="font-display text-4xl">We couldn&apos;t find that order</h1>
+      <div className="mx-auto max-w-lg px-5 py-16 md:py-20 text-center">
+        <h1 className="title">We couldn&apos;t find that order</h1>
         <p className="mt-4 text-ink-soft">
           If you completed payment, don&apos;t worry — your order is safe and a confirmation email is on its way.
         </p>
@@ -45,10 +45,10 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   const firstName = session.customer_details?.name?.split(" ")[0];
 
   return (
-    <div className="mx-auto max-w-xl px-5 py-20">
+    <div className="mx-auto max-w-xl px-5 py-10 md:py-14">
       <ClearCartOnMount />
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Order confirmed</p>
-      <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">
+      <p className="eyebrow text-accent">Order confirmed</p>
+      <h1 className="mt-3 title">
         Thank you{firstName ? `, ${firstName}` : ""}!
       </h1>
       <p className="mt-4 text-ink-soft">
@@ -60,7 +60,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
         )}
       </p>
 
-      <div className="mt-10 rounded-2xl border border-oat bg-cream/60 p-6">
+      <div className="mt-8 rounded-2xl border border-oat bg-cream/60 p-6">
         <ul className="divide-y divide-oat">
           {session.line_items?.data.map((li) => (
             <li key={li.id} className="flex justify-between gap-4 py-3 text-sm">
@@ -75,7 +75,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
           <span>Shipping</span>
           <span>{formatPrice(session.total_details?.amount_shipping ?? 0)}</span>
         </div>
-        <div className="mt-2 flex justify-between text-lg font-medium">
+        <div className="mt-2 flex justify-between font-semibold">
           <span>Total</span>
           <span>{formatPrice(session.amount_total ?? 0)}</span>
         </div>
