@@ -35,9 +35,9 @@ export function Footer() {
       <div className="mx-auto max-w-[90rem] px-5 md:px-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-[1.6fr_1fr_1fr_1fr] md:py-16">
           <div className="col-span-2 md:col-span-1">
-            {/* The frame trims the empty space above and below the wordmark, never the artwork. */}
-            <Link href="/" className="-ml-2 block aspect-[5/4] w-44 overflow-hidden" aria-label="Jasmine Crochet home">
-              <Image {...LOGOS.wordmarkPinkGreen} alt="" sizes="220px" className="h-full w-full object-cover" />
+            {/* The stamp fills under half of its file, so the frame zooms in on it without cutting the text. */}
+            <Link href="/" className="block h-44 w-44 overflow-hidden" aria-label="Jasmine Crochet home">
+              <Image {...LOGOS.stampGreen} alt="" sizes="352px" className="h-full w-full scale-200" />
             </Link>
             <p className="mt-3 max-w-60 text-[0.9375rem]">Crochet clothes and accessories, handmade in small batches.</p>
           </div>
