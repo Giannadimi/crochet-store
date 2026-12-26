@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EyeIcon, PencilIcon } from "@/components/ActionIcons";
 import { AdminHeader } from "@/components/AdminHeader";
 import { Pager, parsePage } from "@/components/Pager";
 import { ProductPicture } from "@/components/ProductPicture";
@@ -12,7 +13,7 @@ import { availabilityLabel, lowestPriceCents } from "@/lib/products";
 export const metadata: Metadata = { title: "Studio products" };
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   await requireStaff("products", "/admin/products");
@@ -54,14 +55,16 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 )}
               </span>
             </Link>
-            <span className="ml-auto flex w-36 shrink-0 items-center justify-end gap-2">
+            <span className="ml-auto flex w-44 shrink-0 items-center justify-end gap-2">
               {/* Hidden products have no page in the shop to look at. */}
               {!p.hidden && (
-                <Link href={`/products/${p.slug}`} target="_blank" aria-label={`View ${p.name} in the shop`} className="px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink hover:underline">
-                  View ↗
+                <Link href={`/products/${p.slug}`} target="_blank" aria-label={`View ${p.name} in the shop`} className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-ink-soft hover:text-ink hover:underline">
+                  <EyeIcon /> View
                 </Link>
               )}
-              <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.name}`} className="btn-secondary px-4 py-2 text-sm">Edit</Link>
+              <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.name}`} className="btn-secondary gap-1.5 px-4 py-2 text-sm">
+                <PencilIcon /> Edit
+              </Link>
             </span>
           </li>
         ))}
