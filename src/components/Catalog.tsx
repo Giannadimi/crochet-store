@@ -98,10 +98,10 @@ export function Catalog({ products }: { products: Product[] }) {
   );
 }
 
-/** Fills whatever space is left in the last row: rows of two on phones, four on wide screens. */
+/** One extra tile, shown when the last row has room: rows of two on phones, four on wide screens. */
 function InstagramTile({ count }: { count: number }) {
   const small = count % 2 === 1 ? "flex" : "hidden";
-  const wide = ["lg:hidden", "lg:flex lg:col-span-3", "lg:flex lg:col-span-2", "lg:flex"][count % 4];
+  const wide = count % 4 ? "lg:flex" : "lg:hidden";
   return (
     <a
       href={INSTAGRAM_URL}
