@@ -6,6 +6,7 @@ import { formatPrice } from "@/lib/format";
 import { getAllProducts } from "@/lib/catalog";
 import { findProduct, getColor, getSize } from "@/lib/products";
 import { expectedShipBy, formatDate, stageInfo, stagesFor } from "@/lib/tracking";
+import { OrderBadge } from "@/components/OrderBadge";
 import { UpdateOrderForm } from "./UpdateOrderForm";
 
 export const dynamic = "force-dynamic";
@@ -41,8 +42,11 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
       <Link href="/admin/orders" className="text-sm text-ink-soft hover:text-ink">← All orders</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow text-magenta-deep">Order {order.sessionId.slice(-8).toUpperCase()}</p>
-          <h1 className="mt-2 font-display text-4xl">{order.customerName ?? "Customer"}</h1>
+          <p className="text-sm text-ink-soft">Order {order.sessionId.slice(-8).toUpperCase()}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-4xl">{order.customerName ?? "Customer"}</h1>
+            <OrderBadge order={order} />
+          </div>
           <p className="mt-1 text-sm text-ink-soft">
             {formatDate(order.createdAt)} · {formatPrice(order.amountTotalCents)}
             {shipBy && ` · ship by ${formatDate(shipBy)}`}
@@ -76,7 +80,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
         {/* Details */}
         <section className="space-y-6">
           <div className="rounded-3xl border border-oat bg-white p-6">
-            <h2 className="eyebrow text-ink-soft">To make</h2>
+            <h2 className="eyebrow">To make</h2>
             <ul className="mt-3 divide-y divide-oat text-sm">
               {order.lines.map((l, i) => {
                 const p = findProduct(catalog, l.productId);
@@ -95,7 +99,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
             </ul>
           </div>
           <div className="rounded-3xl border border-oat bg-white p-6 text-sm">
-            <h2 className="eyebrow text-ink-soft">Ship to</h2>
+            <h2 className="eyebrow">Ship to</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed">
               {[order.customerName, address?.line1, address?.line2, [address?.postal_code, address?.city].filter(Boolean).join(" "), address?.state, address?.country]
                 .filter(Boolean)
@@ -104,7 +108,7 @@ export default async function AdminOrderPage({ params, searchParams }: { params:
             {order.email && <p className="mt-3 text-ink-soft">{order.email}</p>}
           </div>
           <div className="rounded-3xl border border-oat bg-white p-6 text-sm">
-            <h2 className="eyebrow text-ink-soft">History</h2>
+            <h2 className="eyebrow">History</h2>
             <ol className="mt-3 space-y-2">
               {order.stageHistory.length === 0 && <li className="text-ink-soft">No updates yet.</li>}
               {order.stageHistory.map((e) => (

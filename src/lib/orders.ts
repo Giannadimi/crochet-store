@@ -69,7 +69,15 @@ export interface FulfillmentUpdate {
   trackingUrl?: string | null;
 }
 
-export type OrderGroup = "open" | "other";
+/**
+ * Which orders to list. "open": paid and still to be made or shipped. "unpaid": awaiting payment.
+ * A stage: paid orders at that stage. "all": everything except failed payments.
+ */
+export type OrderFilter = "open" | "unpaid" | "all" | FulfillmentStage;
+
+/** Work still to do is listed oldest first, everything else newest first. */
+export const oldestFirst = (filter: OrderFilter) =>
+  filter === "open" || (OPEN_STAGES as OrderFilter[]).includes(filter);
 
 export interface OrderPage {
   orders: StoredOrder[];
@@ -100,11 +108,10 @@ export interface OrderStore {
   getOrder(sessionId: string): Promise<StoredOrder | null>;
   getOrderByToken(token: string): Promise<StoredOrder | null>;
   /**
-   * One page of orders. "open": paid and still to be made or shipped, oldest first.
-   * "other": everything else except failed payments, newest first.
+   * One page of the orders matching `filter`, in the order given by oldestFirst.
    * A page past the end returns the last page.
    */
-  pageOrders(group: OrderGroup, page: number, size: number): Promise<OrderPage>;
+  pageOrders(filter: OrderFilter, page: number, size: number): Promise<OrderPage>;
   /**
    * Set the stage (and optional note / tracking link) of a paid order.
    * Appends a history event when the stage changes or a note is given.

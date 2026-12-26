@@ -73,7 +73,7 @@ export function TeamManager({ members, me }: { members: Member[]; me: string }) 
                         name="role"
                         defaultValue={m.role}
                         aria-label={`Role for ${m.name}`}
-                        className="rounded-full border border-oat-dark bg-white px-3 py-2 text-sm"
+                        className="rounded-lg border border-oat-dark bg-white px-3 py-2 text-sm"
                       >
                         {roleOptions}
                       </select>

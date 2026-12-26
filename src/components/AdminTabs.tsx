@@ -13,7 +13,7 @@ const TABS: { id: Area; label: string }[] = [
 export function AdminTabs({ role }: { role: Role }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Studio" className="order-last flex w-full gap-2 md:order-none md:w-auto">
+    <nav aria-label="Studio" className="order-last flex w-full gap-1 md:order-none md:w-auto">
       {TABS.filter((t) => can(role, t.id)).map((t) => {
         const href = `/admin/${t.id}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);
@@ -22,7 +22,7 @@ export function AdminTabs({ role }: { role: Role }) {
             key={t.id}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${active ? "border-ink bg-ink text-linen" : "border-oat-dark hover:bg-oat/50"}`}
+            className={`flex-1 rounded-lg px-3 py-1.5 text-center text-sm font-medium transition md:flex-none ${active ? "bg-oat text-ink" : "text-ink-soft hover:text-ink"}`}
           >
             {t.label}
           </Link>

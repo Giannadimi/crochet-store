@@ -5,7 +5,7 @@ import { saveProductAction, uploadPhotoAction } from "./actions";
 import { KINDS, MAX_PHOTOS, type ProductDraft } from "@/lib/product-draft";
 
 const INPUT =
-  "mt-1 w-full rounded-xl border border-oat-dark bg-white px-4 py-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
+  "mt-1 w-full rounded-xl border border-oat-dark bg-white px-3 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
