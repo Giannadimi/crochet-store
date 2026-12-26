@@ -95,7 +95,7 @@ export function CartDrawer() {
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-linen transition-[translate,box-shadow] duration-300 ease-out ${isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full shadow-none"}`}
       >
         <header className="flex items-center justify-between border-b border-oat px-6 py-5">
-          <h2 id="cart-title" className="font-display text-2xl">
+          <h2 id="cart-title" className="font-display text-3xl">
             Your basket <span className="text-base text-ink-soft">({itemCount})</span>
           </h2>
           <button ref={closeRef} onClick={close} className="rounded-full p-2 hover:bg-oat/60" aria-label="Close cart">
@@ -115,8 +115,8 @@ export function CartDrawer() {
               <>🧶 You&apos;ve unlocked <strong>free tracked shipping</strong></>
             )}
           </p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-oat" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free shipping">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress}%` }} />
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-oat" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free shipping">
+            <div className="h-full rounded-full bg-pink transition-[width] duration-500" style={{ width: `${progress}%` }} />
           </div>
         </div>
 
@@ -135,7 +135,7 @@ export function CartDrawer() {
                   <Link
                     href={`/products/${l.product.slug}`}
                     onClick={close}
-                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-cream"
+                    className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-butter"
                   >
                     <ProductPicture product={l.product} color={l.color} artClassName="p-1.5" decorative />
                   </Link>
@@ -151,7 +151,7 @@ export function CartDrawer() {
                       {l.size.id !== "one-size" && ` · ${l.size.label}`} · {formatPrice(l.unitPriceCents)}
                     </p>
                     <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="flex items-center rounded-full border border-oat-dark">
+                      <div className="flex items-center rounded-full border-2 border-ink">
                         <button
                           className="qty-btn"
                           onClick={() => setQuantity(l.key, l.quantity - 1)}

@@ -1,26 +1,19 @@
 import { useId, type ReactNode } from "react";
+import { PETALS } from "@/components/Flower";
 import type { ProductKind } from "@/lib/products";
 
 /**
- * Illustrated stand-in for product photography: a silhouette per product type,
- * filled with the selected yarn colour and a crochet-stitch texture.
- * Shown by ProductPicture for products that have no photos.
+ * Illustrated stand-in for product photography: a die-cut sticker per product type, filled with
+ * the selected yarn colour. Shown by ProductPicture for products that have no photos.
  */
-export function ProductArt({
-  kind,
-  color,
-  className = "",
-  label,
-}: {
-  kind: ProductKind;
-  color: string;
-  className?: string;
-  label?: string;
-}) {
-  const id = useId().replace(/:/g, "");
-  const stitch = `url(#stitch-${id})`;
-  const shape = SHAPES[kind];
+const INK = "#0a3d2c";
+const LINE = { fill: "none", stroke: INK, strokeWidth: 4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
+export function ProductArt({ kind, color, className = "", label }: { kind: ProductKind; color: string; className?: string; label?: string }) {
+  const id = useId().replace(/:/g, "");
+  const d = SHAPES[kind];
+  const path = <path d={d} fillRule="evenodd" />;
+  const extra = EXTRAS[kind]?.(color);
   return (
     <svg
       viewBox="0 0 200 200"
@@ -30,129 +23,98 @@ export function ProductArt({
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <pattern id={`stitch-${id}`} width="9" height="8" patternUnits="userSpaceOnUse">
-          <path d="M1 1.5 Q4.5 8 8 1.5" fill="none" stroke="rgba(52,34,24,.22)" strokeWidth="1.3" strokeLinecap="round" />
+        <pattern id={`stitch-${id}`} width="12" height="10" patternUnits="userSpaceOnUse">
+          <path d="M1.5 2 L6 7.5 L10.5 2" fill="none" stroke={INK} strokeOpacity=".2" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </pattern>
-        <radialGradient id={`shade-${id}`} cx="35%" cy="30%" r="80%">
-          <stop offset="0" stopColor="#fff" stopOpacity=".28" />
-          <stop offset="1" stopColor="#000" stopOpacity=".12" />
-        </radialGradient>
       </defs>
-      {shape(color)}
-      {shape(stitch)}
-      {shape(`url(#shade-${id})`)}
-      {DETAILS[kind]?.(color)}
+      {/* White sticker border, ink outline, yarn colour, stitches. */}
+      <g stroke="#fff" strokeWidth="19" strokeLinejoin="round" strokeLinecap="round" fill="#fff">{path}{extra}</g>
+      <g stroke={INK} strokeWidth="8" strokeLinejoin="round" strokeLinecap="round" fill={INK}>{path}</g>
+      {extra && <g stroke={INK} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" fill={color}>{extra}</g>}
+      <g fill={color}>{path}</g>
+      <g fill={`url(#stitch-${id})`}>{path}</g>
+      {DETAILS[kind]?.()}
     </svg>
   );
 }
 
-type Paint = (paint: string) => ReactNode;
+/** Round edge made of `n` bumps, like a shell-stitch border. */
+function scallop(n: number, r: number, cx = 100, cy = 100): string {
+  const at = (i: number) => {
+    const a = (i / n) * 2 * Math.PI;
+    return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  };
+  const bump = (r * Math.sin(Math.PI / n) * 1.08).toFixed(1);
+  return `M${at(0)}${Array.from({ length: n }, (_, i) => `A${bump} ${bump} 0 0 1 ${at(i + 1)}`).join("")}Z`;
+}
 
-const SHAPES: Record<ProductKind, Paint> = {
-  scrunchie: (p) => (
-    <g fill="none" stroke={p} strokeWidth="38">
-      <circle cx="100" cy="100" r="54" />
-    </g>
-  ),
-  bookmark: (p) => <path fill={p} d="M80 26h40a5 5 0 0 1 5 5v118l-25-14-25 14V31a5 5 0 0 1 5-5z" />,
-  coaster: (p) => <circle fill={p} cx="100" cy="100" r="66" />,
-  keychain: (p) => (
-    <path fill={p} d="M100 168c-22-12-46-40-46-68 0-22 18-34 46-34s46 12 46 34c0 28-24 56-46 68z" />
-  ),
-  "ear-warmer": (p) => (
-    <g fill="none" stroke={p} strokeWidth="30">
-      <ellipse cx="100" cy="104" rx="66" ry="40" />
-    </g>
-  ),
-  pouch: (p) => <rect fill={p} x="40" y="48" width="120" height="112" rx="10" />,
-  "crop-top": (p) => (
-    <path
-      fill={p}
-      d="M72 34h9l8 40q11 8 22 0l8-40h9l7 52q3 32 16 66H50q13-34 16-66z"
-    />
-  ),
-  cardigan: (p) => (
-    <path
-      fill={p}
-      d="M64 36q36 16 72 0l42 30-18 30-14-10v84H54V86L40 96 22 66z"
-    />
-  ),
-  "bucket-hat": (p) => (
-    <g fill={p}>
-      <path d="M62 70q38-26 76 0l8 54H54z" />
-      <path d="M24 126q76-26 152 0-10 28-76 24-66 4-76-24z" />
-    </g>
-  ),
-  shawl: (p) => <path fill={p} d="M22 50h156l-78 104z" />,
+const SHAPES: Record<ProductKind, string> = {
+  scrunchie: `${scallop(11, 66)}M100 74a26 26 0 1 0 .01 0Z`,
+  bookmark: "M80 22h40q6 0 6 6v116l-26-17-26 17V28q0-6 6-6Z",
+  coaster: scallop(16, 70),
+  keychain: "M100 176C74 166 48 132 48 100 48 78 68 68 100 70 132 68 152 78 152 100 152 132 126 166 100 176Z",
+  "ear-warmer": "M100 50C150 50 180 74 180 104S150 158 100 158 20 134 20 104 50 50 100 50ZM100 82C70 82 52 91 52 103S70 124 100 124 148 115 148 103 130 82 100 82Z",
+  pouch: "M42 50H158Q168 50 168 60V150Q168 162 156 162H44Q32 162 32 150V60Q32 50 42 50Z",
+  "crop-top": "M62 28H76C78 58 86 72 100 72S122 58 124 28H138C140 62 146 78 162 88V150Q152 162 141.500 150 131 162 120.500 150 110 162 100 150 90 162 79.500 150 69 162 58.500 150 48 162 38 150V88C54 78 60 62 62 28Z",
+  cardigan: "M72 30 56 37C42 43 36 54 32 70L14 146 40 153 54 106V168Q54 174 60 174H140Q146 174 146 168V106L160 153 186 146 168 70C164 54 158 43 144 37L128 30 100 80Z",
+  "bucket-hat": "M66 54Q100 34 134 54Q146 88 150 104Q176 114 186 138Q188 146 178 149Q100 172 22 149 12 146 14 138 24 114 50 104 54 88 66 54Z",
+  shawl: "M22 48H178Q188 48 181 57L107 146Q100 153 93 146L19 57Q12 48 22 48Z",
 };
 
-const line = "rgba(52,34,24,.35)";
+/** Loose parts outlined like the main shape: tassels, rings and fringe. Drawn behind it. */
+const EXTRAS: Partial<Record<ProductKind, (color: string) => ReactNode>> = {
+  bookmark: () => <path d="M97 128h6v18h-6ZM92 148h16l5 34H87Z" />,
+  keychain: () => <path d="M100 18a17 17 0 1 0 .01 0ZM100 27a8 8 0 1 1-.01 0ZM97 52h6v20h-6Z" fillRule="evenodd" fill="#ffdd9f" />,
+  shawl: () => (
+    <>
+      {[0, 0.17, 0.34, 0.51, 0.68, 0.85].flatMap((t) => [-1, 1].map((side) => (
+        <circle key={`${side}${t}`} cx={100 + side * (80 - t * 80)} cy={64 + t * 96} r="7" />
+      )))}
+      <circle cx="100" cy="162" r="7" />
+    </>
+  ),
+};
 
-const DETAILS: Partial<Record<ProductKind, (color: string) => ReactNode>> = {
-  bookmark: (c) => (
-    <g stroke={c} strokeWidth="2.5" strokeLinecap="round">
-      <path d="M100 135v20" stroke={line} />
-      {[-8, -4, 0, 4, 8].map((dx) => (
-        <path key={dx} d={`M100 155 L${100 + dx} 182`} />
-      ))}
-      <circle cx="100" cy="155" r="4" fill={c} />
+const bloom = (x: number, y: number, size: number, fill = "#fff") => (
+  <path key={`${x}-${y}`} d={PETALS} fill={fill} fillRule="evenodd" transform={`translate(${x} ${y}) scale(${size / 156})`} />
+);
+
+const DETAILS: Record<ProductKind, () => ReactNode> = {
+  scrunchie: () => (
+    <g {...LINE} strokeOpacity=".55">
+      {Array.from({ length: 11 }, (_, i) => <path key={i} d="M134 100q10-3 18 0" transform={`rotate(${(i + 0.5) * (360 / 11)} 100 100)`} />)}
     </g>
   ),
-  coaster: () => (
-    <g fill="none" stroke={line} strokeWidth="2" strokeDasharray="3 5">
-      <circle cx="100" cy="100" r="50" />
-      <circle cx="100" cy="100" r="34" />
-      <circle cx="100" cy="100" r="18" />
-    </g>
-  ),
+  bookmark: () => <>{bloom(100, 48, 32)}{bloom(100, 82, 32)}</>,
+  coaster: () => <><circle cx="100" cy="100" r="56" {...LINE} strokeDasharray="1 10" />{bloom(100, 100, 82)}</>,
   keychain: () => (
-    <g>
-      <path d="M72 70q28-22 56 0-12 10-28 4-16 6-28-4z" fill="#6F8A4E" />
-      <circle cx="100" cy="40" r="14" fill="none" stroke="#B8925A" strokeWidth="4" />
-      <path d="M100 54v10" stroke="#B8925A" strokeWidth="3" />
-      {[[84, 98], [112, 96], [98, 116], [80, 126], [118, 124], [100, 142]].map(([x, y]) => (
-        <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="2" ry="3" fill="#F6E7A8" />
-      ))}
-    </g>
+    <>
+      <path d="M100 64 118 70 142 66 134 84 146 98 122 94 100 108 78 94 54 98 66 84 58 66 82 70Z" fill="#006a47" stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      {[[72, 112], [128, 112], [100, 124], [82, 138], [118, 138], [100, 154]].map(([x, y]) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="3" ry="4.500" fill="#ffdd9f" />)}
+    </>
   ),
-  "ear-warmer": (c) => (
-    <g>
-      <path d="M84 132q16-20 32 0-16 18-32 0z" fill={c} stroke={line} strokeWidth="2" />
-    </g>
+  "ear-warmer": () => (
+    <>
+      <path d="M36 84q-6 20 2 38M164 84q6 20-2 38M62 64q-3 10 4 18M138 64q3 10-4 18" {...LINE} strokeOpacity=".45" />
+      {bloom(100, 140, 44)}
+    </>
   ),
   pouch: () => (
-    <g fill="none" stroke={line} strokeWidth="2">
-      <path d="M80 48v112M120 48v112M40 85h120M40 122h120" />
-      <path d="M48 56h104" strokeWidth="3" stroke="rgba(52,34,24,.5)" strokeDasharray="2 2" />
-      <circle cx="150" cy="56" r="4" fill="#B8925A" stroke="none" />
-    </g>
+    <>
+      <path d="M100 72V160M34 116H166" {...LINE} strokeOpacity=".55" />
+      <path d="M44 68H146" {...LINE} strokeWidth={5} strokeDasharray="1 8" />
+      <circle cx="154" cy="68" r="6" fill="#ffdd9f" stroke={INK} strokeWidth="3.500" />
+      {bloom(66, 95, 32)}{bloom(134, 95, 32)}{bloom(66, 139, 32)}{bloom(134, 139, 32)}
+    </>
   ),
+  "crop-top": () => <><path d="M40 134q60 10 120 0" {...LINE} strokeDasharray="1 9" />{bloom(100, 106, 40)}</>,
   cardigan: () => (
-    <g>
-      <path d="M100 52v128" stroke={line} strokeWidth="2.5" />
-      {[78, 104, 130, 156].map((y) => (
-        <circle key={y} cx="108" cy={y} r="3.5" fill="#8A6A4A" />
-      ))}
-    </g>
+    <>
+      <path d="M100 80V172M54 106V88M146 106V88M20 134l25 7M180 134l-25 7M56 160H144" {...LINE} />
+      {bloom(76, 104, 30)}{bloom(76, 139, 30)}{bloom(127, 104, 30)}{bloom(127, 139, 30)}
+      {[96, 120, 144].map((y) => <circle key={y} cx="107" cy={y} r="4" fill="#ffdd9f" stroke={INK} strokeWidth="2.500" />)}
+    </>
   ),
-  "bucket-hat": () => <path d="M56 116q44-10 88 0" fill="none" stroke={line} strokeWidth="3" />,
-  shawl: (c) => (
-    <g stroke={c} strokeWidth="2" strokeLinecap="round">
-      {Array.from({ length: 11 }, (_, i) => {
-        const t = i / 10;
-        const x = 22 + t * 78;
-        const y = 50 + t * 104;
-        return <path key={`l${i}`} d={`M${x} ${y} l-8 14`} />;
-      })}
-      {Array.from({ length: 11 }, (_, i) => {
-        const t = i / 10;
-        const x = 178 - t * 78;
-        const y = 50 + t * 104;
-        return <path key={`r${i}`} d={`M${x} ${y} l8 14`} />;
-      })}
-    </g>
-  ),
-  "crop-top": () => (
-    <path d="M60 128q40 8 80 0M58 140q42 8 84 0" fill="none" stroke={line} strokeWidth="2" strokeDasharray="4 4" />
-  ),
+  "bucket-hat": () => <><path d="M50 104Q100 122 150 104" {...LINE} /><path d="M28 136Q100 160 172 136" {...LINE} strokeDasharray="1 9" />{bloom(100, 78, 38)}</>,
+  shawl: () => <><path d="M36 62H164" {...LINE} strokeDasharray="1 9" />{bloom(100, 92, 42)}{bloom(62, 78, 26)}{bloom(138, 78, 26)}</>,
 };

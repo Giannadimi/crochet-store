@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { getShopProducts } from "@/lib/catalog";
 import { lowestPriceCents, maxQuantity } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
+import { toneAt } from "@/lib/tones";
 
 type Params = Promise<{ slug: string }>;
 type Search = Promise<{ color?: string | string[] }>;
@@ -33,7 +34,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   if (!product) notFound();
   const color = (await searchParams).color;
 
-  const related = (await getShopProducts()).filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const all = await getShopProducts();
+  const tone = all.findIndex((p) => p.id === product.id);
+  const related = all.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -58,25 +61,32 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-8">
-      <nav className="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-ink">Shop</Link>
-        <span className="mx-2">/</span>
-        <Link href={`/?category=${product.category}#shop`} className="capitalize hover:text-ink">{product.category}</Link>
-      </nav>
-
-      <ProductDetail product={product} initialColorId={typeof color === "string" ? color : undefined} />
+    <>
+      <ProductDetail
+        product={product}
+        initialColorId={typeof color === "string" ? color : undefined}
+        tone={toneAt(tone)}
+        breadcrumb={
+          <nav className="font-semibold" aria-label="Breadcrumb">
+            <Link href="/#shop" className="hover:underline">Shop</Link>
+            <span className="mx-2" aria-hidden>/</span>
+            <Link href={`/?category=${product.category}#shop`} className="capitalize hover:underline">{product.category}</Link>
+          </nav>
+        }
+      />
 
       {related.length > 0 && (
-        <section className="mt-24">
-          <h2 className="mb-6 font-display text-3xl">You might also like</h2>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
-            {related.map((p) => <ProductCard key={p.id} product={p} />)}
+        <section className="mx-auto max-w-[90rem] px-4 pt-20 md:px-10">
+          <h2 className="mb-10 font-display text-5xl leading-[0.95] md:text-7xl">More like this</h2>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+            {related.map((p, i) => (
+              <div key={p.id} className={i === 2 ? "hidden lg:block" : ""}><ProductCard product={p} tone={toneAt(tone + i + 1)} /></div>
+            ))}
           </div>
         </section>
       )}
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-    </div>
+    </>
   );
 }

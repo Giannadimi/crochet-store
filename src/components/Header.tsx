@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { Flower } from "@/components/Flower";
 import { SHOW_INSTALL_EVENT } from "@/components/InstallPrompt";
-import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
+import { INSTAGRAM_URL } from "@/lib/brand";
 
 const NAV = [
   { href: "/#shop", label: "Shop all" },
@@ -22,16 +22,15 @@ export function Header() {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-oat/80 bg-linen/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-3 px-5">
-        <Link href="/" className="flex items-center transition hover:scale-[1.03]" aria-label="Jasmine Crochet home">
-          {/* The stamp fills ~48% of its transparent canvas, so it is scaled up inside a round frame. */}
-          <span className="block h-16 w-16 overflow-hidden rounded-full">
-            <Image {...LOGOS.stampGreen} alt="Jasmine Crochet" sizes="128px" priority className="h-full w-full scale-[1.95] object-contain" />
-          </span>
+    // Takes no height itself, so colour blocks can run underneath it.
+    <header className="sticky top-0 z-40 h-0">
+      <div className="relative z-10 mx-3 flex h-16 translate-y-[calc(0.75rem+env(safe-area-inset-top))] items-center justify-between gap-3 rounded-full bg-white pl-3 pr-2 text-ink shadow-[0_2px_16px_rgba(10,61,44,.14)] md:mx-auto md:max-w-5xl">
+        <Link href="/" className="group flex items-center gap-2.5" aria-label="Jasmine Crochet home">
+          <Flower className="h-10 w-10 text-green transition-transform duration-700 motion-safe:group-hover:rotate-[72deg]" />
+          <span className="whitespace-nowrap font-display text-lg leading-none sm:text-xl">Jasmine Crochet</span>
         </Link>
 
-        <nav className="hidden gap-6 text-sm md:flex" aria-label="Main">
+        <nav className="hidden gap-6 lg:flex" aria-label="Main">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="nav-link">{n.label}</Link>
           ))}
@@ -40,7 +39,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <button
             onClick={open}
-            className="relative flex items-center gap-2 rounded-full border border-oat-dark bg-white px-4 py-2 text-sm font-medium transition hover:border-ink"
+            className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent"
             aria-label={`Open cart${hydrated ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -49,7 +48,7 @@ export function Header() {
             </svg>
             <span className="hidden sm:inline">Basket</span>
             {hydrated && itemCount > 0 && (
-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-white">
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 text-xs font-semibold text-ink">
                 {itemCount}
               </span>
             )}
@@ -57,7 +56,7 @@ export function Header() {
 
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="grid h-10 w-10 place-items-center rounded-full border border-oat-dark bg-white transition hover:border-ink md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full transition hover:bg-pink lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -107,25 +106,24 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
       <nav
         id="mobile-menu"
         aria-label="Main"
-        className="absolute inset-x-0 top-full border-b border-oat bg-linen shadow-xl animate-[rise_.2s_ease-out] md:hidden"
+        className="fixed inset-0 flex flex-col justify-between overflow-y-auto bg-pink pt-28 lg:hidden"
       >
-        <ul className="mx-auto max-w-6xl px-5 py-4">
+        <ul className="px-6">
           {NAV.map((n, i) => (
             <li key={n.href}>
               <Link
                 ref={i === 0 ? first : undefined}
                 href={n.href}
                 onClick={onClose}
-                className="flex items-center justify-between border-b border-oat py-4 font-display text-2xl"
+                className="block py-2 font-display text-5xl leading-tight"
               >
                 {n.label}
-                <span aria-hidden className="text-base text-ink-soft">→</span>
               </Link>
             </li>
           ))}
         </ul>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 pb-6 text-sm">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-accent">
+        <div className="flex items-center justify-between px-6 pb-8 pt-8 font-semibold">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             @jasmine.crochet.gr
           </a>
           <button
@@ -133,7 +131,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
               onClose();
               window.dispatchEvent(new Event(SHOW_INSTALL_EVENT));
             }}
-            className="text-ink-soft underline underline-offset-4"
+            className="underline underline-offset-4"
           >
             Install the app
           </button>

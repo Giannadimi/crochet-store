@@ -7,11 +7,12 @@
   --color-butter: #ffdd9f;
   --color-magenta: #f345ff; /* decoration only: too light for text */
   --color-magenta-deep: #c21fd6; /* magenta for large text (4.5:1 on linen) */
+  --color-lilac: #b9a2ff; /* lavender light enough for dark text */
   --color-green: #006a47;
   --color-green-dark: #004d33;
 
   /* Calm neutral base so the playful logo carries the personality. */
-  --color-linen: #fffbf5; /* page background */
+  --color-linen: #ffffff; /* page background */
   --color-cream: #fff2dc; /* soft panels */
   --color-oat: #eee7ee; /* hairline borders, chips */
   --color-oat-dark: #d8ccd8;
@@ -20,9 +21,12 @@
   --color-accent: #7a4ff0; /* deep lavender: buttons, badges, links (white text 5:1) */
   --color-accent-dark: #5a33c9;
 
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-script: var(--font-shrikhand), var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-shrikhand), "Cooper Black", Georgia, serif;
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }
 
 @keyframes rise {
@@ -40,44 +44,32 @@ body {
 }
 
 @layer base {
-  /* Headings: Fraunces with its soft, curvy 70s cuts switched on (echoes the wordmark). */
+  /* Headings: Shrikhand, the swash lettering closest to the wordmark. It has one weight. */
   .font-display {
-    font-weight: 650;
-    letter-spacing: -0.025em;
-    font-optical-sizing: auto;
-    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-weight: 400;
+    text-wrap: balance;
   }
-  /* Highlighted words in headings use the retro script, straight from the logo's feel. */
   em {
     font-style: normal;
   }
-  .font-display em {
-    font-family: var(--font-script);
-    font-weight: 400;
-    font-variation-settings: normal;
-    letter-spacing: 0;
-  }
-  /* Small labels: wide-tracked caps like the stamp lettering. */
   .eyebrow {
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
   }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-accent px-6 py-3 font-semibold text-white shadow-sm shadow-accent/20 transition hover:bg-accent-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center rounded-full bg-ink px-6 py-3 font-semibold text-white transition hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-full border border-oat-dark bg-white px-6 py-3 font-semibold transition hover:border-ink hover:bg-ink hover:text-white;
+    @apply inline-flex items-center justify-center rounded-full border-2 border-ink bg-white px-6 py-3 font-semibold transition hover:border-ink hover:bg-ink hover:text-white;
   }
   .qty-btn {
     @apply grid h-9 w-9 place-items-center rounded-full text-lg transition hover:bg-oat/60 disabled:cursor-not-allowed disabled:opacity-30;
   }
   .nav-link {
-    @apply font-medium text-ink-soft transition hover:text-ink;
+    @apply font-semibold underline-offset-4 hover:underline;
   }
 }
 
@@ -104,21 +96,18 @@ body {
   .studio .font-display {
     font-weight: 600;
     letter-spacing: -0.01em;
-    font-variation-settings: normal;
   }
   .studio .eyebrow {
     font-size: 0.875rem;
-    text-transform: none;
-    letter-spacing: 0;
   }
 }
 
 @layer components {
   .studio .btn-primary {
-    @apply rounded-lg px-4 py-2.5 text-sm font-medium shadow-none;
+    @apply rounded-lg bg-accent px-4 py-2.5 text-sm font-medium hover:bg-accent-dark;
   }
   .studio .btn-secondary {
-    @apply rounded-lg border-oat-dark px-4 py-2.5 text-sm font-medium hover:border-oat-dark hover:bg-oat/60 hover:text-ink;
+    @apply rounded-lg border border-oat-dark px-4 py-2.5 text-sm font-medium hover:border-oat-dark hover:bg-oat/60 hover:text-ink;
   }
   .icon-btn {
     @apply inline-grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink-soft transition hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-accent;
