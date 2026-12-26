@@ -64,10 +64,10 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
 
       <div className="mx-auto w-full max-w-2xl px-5 pb-10 pt-8 md:px-12 md:pb-20 md:pt-32">
         {breadcrumb}
-        <h1 className="mt-4 font-display text-5xl leading-[0.95] md:text-6xl xl:text-7xl">{product.name}</h1>
-        {product.tagline && <p className="mt-4 text-xl leading-snug">{product.tagline}</p>}
+        <h1 className="mt-4 font-display text-4xl leading-none md:text-5xl">{product.name}</h1>
+        {product.tagline && <p className="mt-3 text-lg leading-snug">{product.tagline}</p>}
         <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <span className="text-3xl font-semibold">{formatPrice(price)}</span>
+          <span className="text-2xl font-semibold">{formatPrice(price)}</span>
           <span className="rounded-full bg-butter px-3 py-1 text-sm font-semibold">{availabilityLabel(product.availability)}</span>
         </p>
 
@@ -131,7 +131,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
             <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label="Quantity">{quantity}</span>
             <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity + 1)} disabled={quantity >= remaining} aria-label="Increase quantity">+</button>
           </div>
-          <button onClick={add} disabled={remaining <= 0} className="btn-primary h-14 flex-1 whitespace-nowrap text-lg">
+          <button onClick={add} disabled={remaining <= 0} className="btn-primary h-12 flex-1 whitespace-nowrap">
             {remaining <= 0
               ? product.stock === 0 ? "Sold out" : "Order limit reached"
               : added ? "Added ✓" : `Add to basket · ${formatPrice(price * quantity)}`}
@@ -154,12 +154,12 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
           </p>
         </div>
 
-        <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{product.description}</p>
+        <p className="mt-8 whitespace-pre-line leading-relaxed">{product.description}</p>
 
         <div className="mt-8 divide-y-2 divide-ink border-y-2 border-ink">
           {(product.fiber || product.care.length > 0) && (
           <details className="group py-4" open>
-            <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
               Yarn &amp; care
               <span className="transition group-open:rotate-45" aria-hidden>+</span>
             </summary>
@@ -170,7 +170,7 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
           </details>
           )}
           <details className="group py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
               Making &amp; shipping
               <span className="transition group-open:rotate-45" aria-hidden>+</span>
             </summary>

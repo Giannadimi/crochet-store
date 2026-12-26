@@ -34,10 +34,10 @@ export function ProductCard({ product, tone }: { product: Product; tone: Tone })
       </Link>
 
       <div className="mt-4 flex flex-col gap-x-4 px-1 md:flex-row md:justify-between">
-        <h3 className="text-lg font-semibold leading-tight md:text-xl">
+        <h3 className="text-base font-semibold leading-tight md:text-lg">
           <Link href={href} className="hover:underline">{product.name}</Link>
         </h3>
-        <p className="shrink-0 text-lg font-semibold leading-tight md:text-xl">
+        <p className="shrink-0 text-base font-semibold leading-tight md:text-lg">
           {varies && <span className="text-sm font-normal">from </span>}
           {formatPrice(lowestPriceCents(product))}
         </p>

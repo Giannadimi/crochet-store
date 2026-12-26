@@ -77,7 +77,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
       {related.length > 0 && (
         <section className="mx-auto max-w-[90rem] px-4 pt-20 md:px-10">
-          <h2 className="mb-10 font-display text-5xl leading-[0.95] md:text-7xl">More like this</h2>
+          <h2 className="mb-8 font-display text-3xl leading-none md:text-4xl">More like this</h2>
           <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:gap-x-6 lg:grid-cols-3">
             {related.map((p, i) => (
               <div key={p.id} className={i === 2 ? "hidden lg:block" : ""}><ProductCard product={p} tone={toneAt(tone + i + 1)} /></div>

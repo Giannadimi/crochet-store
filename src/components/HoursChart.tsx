@@ -19,7 +19,7 @@ export function HoursChart({ products }: { products: Product[] }) {
               <span className="h-5 min-w-7" style={{ width: `${(p.hoursToMake / max) * 100}%`, backgroundImage: YARN }} />
               <Flower className="-ml-1 h-7 w-7 shrink-0 text-butter transition duration-500 group-hover:rotate-180" />
             </span>
-            <span className="text-right text-xl font-semibold tabular-nums">{p.hoursToMake} h</span>
+            <span className="text-right font-semibold tabular-nums">{p.hoursToMake} h</span>
           </Link>
         </li>
       ))}

@@ -115,7 +115,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
                 ref={i === 0 ? first : undefined}
                 href={n.href}
                 onClick={onClose}
-                className="block py-2 font-display text-5xl leading-tight"
+                className="block py-2 font-display text-4xl leading-tight"
               >
                 {n.label}
               </Link>

@@ -49,7 +49,7 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
   return (
     <div className="mx-auto max-w-3xl px-5 py-14 md:py-20">
       <p className="eyebrow text-magenta-deep">Order {order.sessionId.slice(-8).toUpperCase()}</p>
-      <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">
+      <h1 className="mt-3 font-display text-4xl leading-tight md:text-4xl md:text-5xl">
         {firstName ? `${firstName}, your` : "Your"} order is <em className="text-accent">{awaitingPayment ? "awaiting payment" : stages[currentIndex].headline}</em>
       </h1>
 

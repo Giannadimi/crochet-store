@@ -35,10 +35,10 @@ export default async function HomePage() {
       </section>
 
       <section id="craft" className="mt-24 scroll-mt-20 bg-green text-white md:mt-32">
-        <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+        <div className="mx-auto grid max-w-[90rem] gap-12 px-5 py-16 md:px-10 md:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
           <div>
             <h2 className="font-display text-6xl leading-[0.9] text-pink md:text-8xl">Slow on purpose</h2>
-            <p className="mt-6 max-w-sm text-lg">
+            <p className="mt-5 max-w-sm">
               Crochet can&apos;t be rushed, and it&apos;s all done by hand here. This is roughly how long one of each piece takes.
             </p>
           </div>
@@ -47,17 +47,17 @@ export default async function HomePage() {
       </section>
 
       <section className="bg-lilac" data-flush>
-        <div className="mx-auto max-w-[90rem] px-5 py-20 md:px-10 md:py-28">
-          <h2 className="font-display text-6xl leading-[0.9] md:text-8xl">Made for you</h2>
+        <div className="mx-auto max-w-[90rem] px-5 py-16 md:px-10 md:py-20">
+          <h2 className="font-display text-4xl leading-none md:text-5xl">Made for you</h2>
           <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-10">
             {STEPS.map(([title, body]) => (
-              <li key={title} className="border-t-4 border-ink pt-5">
-                <h3 className="text-2xl font-semibold">{title}</h3>
-                <p className="mt-2 max-w-xs text-lg leading-snug">{body}</p>
+              <li key={title} className="border-t-2 border-ink pt-5">
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="mt-2 max-w-xs leading-snug">{body}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-10 text-lg">In a hurry? Pieces marked <strong>Ready to ship</strong> leave within a few days.</p>
+          <p className="mt-10">In a hurry? Pieces marked <strong>Ready to ship</strong> leave within a few days.</p>
         </div>
       </section>
     </>

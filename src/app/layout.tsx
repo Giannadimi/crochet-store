@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Shrikhand } from "next/font/google";
-import Image from "next/image";
-import Link from "next/link";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import { CartDrawer } from "@/components/CartDrawer";
+import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { InstallAppLink, InstallPrompt } from "@/components/InstallPrompt";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ShopOnly } from "@/components/ShopOnly";
 import { getShopProducts } from "@/lib/catalog";
 import { siteUrl } from "@/lib/format";
-import { INSTAGRAM_URL, LOGOS } from "@/lib/brand";
 
 // Fonts picked to echo the logos: Shrikhand (retro swash script, like the wordmark) for headings,
 // Outfit (geometric sans, like the stamp lettering) for everything else.
@@ -75,29 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </ShopOnly>
           <main id="main" className="flex-1">{children}</main>
           <ShopOnly>
-            <footer className="mt-24 overflow-hidden bg-butter in-[body:has([data-flush])]:mt-0">
-              <div className="mx-auto grid max-w-[90rem] items-center gap-10 px-5 py-14 md:grid-cols-[1.3fr_1fr] md:px-10">
-                {/* The frame trims the empty space above and below the wordmark, never the artwork. */}
-                <div className="aspect-[5/4] w-full max-w-lg overflow-hidden">
-                  <Image {...LOGOS.wordmarkPinkGreen} alt="Jasmine Crochet" sizes="(min-width: 768px) 700px, 120vw" className="h-full w-full object-cover" />
-                </div>
-                <div className="grid grid-cols-2 gap-8 text-lg font-semibold">
-                  <div className="space-y-3">
-                    <Link href="/?category=accessories#shop" className="block hover:underline">Accessories</Link>
-                    <Link href="/?category=wearables#shop" className="block hover:underline">Wearables</Link>
-                    <Link href="/?category=made-to-order#shop" className="block hover:underline">Made to order</Link>
-                  </div>
-                  <div className="space-y-3">
-                    <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="block hover:underline">Instagram</a>
-                    <InstallAppLink className="block text-left hover:underline" />
-                  </div>
-                  <p className="col-span-2 text-base font-normal">
-                    Free EU shipping over €60. Handmade in small batches.
-                    <br />© {new Date().getFullYear()} Jasmine Crochet
-                  </p>
-                </div>
-              </div>
-            </footer>
+            <Footer />
             <CartDrawer />
             <InstallPrompt />
           </ShopOnly>

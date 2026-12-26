@@ -48,7 +48,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
     <div className="mx-auto max-w-xl px-5 py-20">
       <ClearCartOnMount />
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">Order confirmed</p>
-      <h1 className="mt-3 font-display text-5xl leading-tight">
+      <h1 className="mt-3 font-display text-4xl leading-tight md:text-5xl">
         Thank you{firstName ? `, ${firstName}` : ""}!
       </h1>
       <p className="mt-4 text-ink-soft">

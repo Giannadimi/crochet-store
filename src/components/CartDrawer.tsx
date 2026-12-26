@@ -95,7 +95,7 @@ export function CartDrawer() {
         className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-linen transition-[translate,box-shadow] duration-300 ease-out ${isOpen ? "translate-x-0 shadow-2xl" : "translate-x-full shadow-none"}`}
       >
         <header className="flex items-center justify-between border-b border-oat px-6 py-5">
-          <h2 id="cart-title" className="font-display text-3xl">
+          <h2 id="cart-title" className="font-display text-2xl">
             Your basket <span className="text-base text-ink-soft">({itemCount})</span>
           </h2>
           <button ref={closeRef} onClick={close} className="rounded-full p-2 hover:bg-oat/60" aria-label="Close cart">

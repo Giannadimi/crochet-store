@@ -21,17 +21,17 @@ export function Hero({ products }: { products: Product[] }) {
     <section className="relative -mt-28 overflow-hidden" style={{ backgroundColor: tone.bg, color: tone.text }}>
       <div className="mx-auto grid max-w-[90rem] items-center gap-4 px-5 pb-10 pt-28 md:min-h-[min(100svh,56rem)] md:grid-cols-[1.05fr_1fr] md:px-10 md:pt-24">
         <div className="relative z-10">
-          <h1 className="font-display whitespace-nowrap text-[clamp(4.25rem,9.3vw,9.25rem)] leading-[0.88]">
+          <h1 className="font-display whitespace-nowrap text-[clamp(3.25rem,6.2vw,6rem)] leading-[0.95]">
             Hooked
             <br />
             by hand
           </h1>
-          <p className="mt-6 max-w-md text-lg font-medium leading-snug md:text-xl">
+          <p className="mt-5 max-w-md text-lg leading-snug">
             Crochet tops, hats, cardigans and little things. Made one stitch at a time, never by machine.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="#shop" className="rounded-full px-7 py-4 text-lg font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>Shop everything</Link>
-            <Link href="/?category=made-to-order#shop" className="rounded-full border-2 border-current px-6 py-3.5 text-lg font-semibold hover:underline">
+            <Link href="#shop" className="rounded-full px-6 py-3.5 font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>Shop everything</Link>
+            <Link href="/?category=made-to-order#shop" className="rounded-full border-2 border-current px-6 py-3 font-semibold hover:underline">
               Made to order
             </Link>
           </div>
