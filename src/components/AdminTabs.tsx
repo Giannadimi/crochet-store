@@ -13,7 +13,7 @@ const TABS: { id: Area; label: string }[] = [
 export function AdminTabs({ role }: { role: Role }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Studio" className="order-last flex w-full gap-1 md:order-none md:w-auto">
+    <nav aria-label="Jasmine's Studio" className="order-last flex w-full gap-1 md:order-none md:w-auto">
       {TABS.filter((t) => can(role, t.id)).map((t) => {
         const href = `/admin/${t.id}`;
         const active = pathname === href || pathname.startsWith(`${href}/`);

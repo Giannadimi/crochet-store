@@ -18,7 +18,7 @@ export function AdminBar({ staff }: { staff: Staff | null }) {
           <span className="block h-9 w-9 shrink-0 overflow-hidden rounded-full">
             <Image {...LOGOS.stampGreen} alt="" sizes="120px" priority className="h-full w-full scale-[3.2] object-contain" />
           </span>
-          <span className="font-semibold">Studio</span>
+          <span className="font-semibold">Jasmine's Studio</span>
         </Link>
         {staff && (
           <>
