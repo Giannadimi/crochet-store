@@ -41,7 +41,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher className="hidden sm:flex" />
+          <LanguageSwitcher className="hidden sm:grid" />
           <button
             onClick={open}
             className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent"
@@ -129,7 +129,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 px-6 pb-8 pt-8 text-[0.9375rem] font-medium">
-          <div className="w-full"><LanguageSwitcher full className="inline-flex sm:hidden" /></div>
+          <div className="w-full"><LanguageSwitcher full className="grid sm:hidden" /></div>
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             @jasmine.crochet.gr
           </a>
