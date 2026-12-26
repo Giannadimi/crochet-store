@@ -13,9 +13,9 @@ export function AdminBar({ staff }: { staff: Staff | null }) {
     <header className="z-40 border-b border-oat bg-white pt-[env(safe-area-inset-top)] md:sticky md:top-0">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-5 py-3">
         <Link href="/admin" className="flex items-center gap-3" aria-label="Jasmine Crochet studio">
-          {/* The stamp fills ~48% of its transparent canvas, so it is scaled up inside a round frame. */}
+          {/* Only the flower: the stamp is enlarged until its ring of text falls outside the round frame. */}
           <span className="block h-12 w-12 shrink-0 overflow-hidden rounded-full">
-            <Image {...LOGOS.stampGreen} alt="" sizes="96px" priority className="h-full w-full scale-[1.95] object-contain" />
+            <Image {...LOGOS.stampGreen} alt="" sizes="160px" priority className="h-full w-full scale-[3.2] object-contain" />
           </span>
           <span className="eyebrow text-magenta-deep">Studio</span>
         </Link>
