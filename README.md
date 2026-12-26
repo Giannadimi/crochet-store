@@ -80,12 +80,15 @@ Update orders in the studio at `/admin`:
 
 Add and edit products at `/admin/products`. Changes show in the shop straight away.
 
-- In production, run `supabase/migrations/0003_products.sql` first. It creates the `products` table and
-  the public `product-images` bucket. Until then the shop keeps showing the starting products.
+- In production, run `supabase/migrations/0003_products.sql` and `0004_product_stock.sql` first. They create
+  the `products` table, the public `product-images` bucket and the stock counter. Until then the shop
+  keeps showing the starting products.
 - The starting products live in `src/lib/seed-products.ts`. Editing one in the studio saves a copy that
   replaces it.
 - Products are hidden rather than deleted, because past orders still refer to them.
-- Stock is not reduced automatically when something sells.
+- Stock goes down once when an order is paid (for made-to-order pieces, it counts how many you can take
+  on). Unpaid checkouts don't reserve stock, so two people can buy the last piece at the same moment; the
+  "New order" email warns you if that happens. Refunds don't add stock back.
 
 ## Testing webhooks locally
 

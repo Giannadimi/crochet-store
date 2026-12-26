@@ -41,8 +41,12 @@ export async function uploadPhotoAction(form: FormData): Promise<{ url: string }
   }
 }
 
-/** Create a product (`id` null) or update one. Only returns if something went wrong. */
-export async function saveProductAction(id: string | null, draft: unknown): Promise<{ error: string }> {
+/**
+ * Create a product (`id` null) or update one. Only returns if something went wrong.
+ * `stockChanged`: the maker typed a new stock number. Otherwise the live count is kept, since
+ * something may have sold while the form was open.
+ */
+export async function saveProductAction(id: string | null, draft: unknown, stockChanged: boolean): Promise<{ error: string }> {
   if (!(await isAdmin())) return { error: SIGNED_OUT };
 
   let product: Product;
@@ -53,7 +57,7 @@ export async function saveProductAction(id: string | null, draft: unknown): Prom
     // "new" is the address of the add-a-product page.
     const taken = new Set(["new", ...all.flatMap((p) => [p.id, p.slug])]);
     product = parseDraft(draft, { existing, taken, isOwnPhoto });
-    await productStore().save(product, !existing);
+    await productStore().save(product, { isNew: !existing, setStock: !existing || stockChanged === true });
   } catch (err) {
     if (err instanceof DraftError) return { error: err.message };
     console.error("[products] save failed", err);

@@ -11,7 +11,7 @@ import { SEED_PRODUCTS } from "@/lib/seed-products";
  * the studio. A saved product with the same id replaces the starting one.
  *
  * - Production: Supabase table "products" + public storage bucket "product-images"
- *   (supabase/migrations/0003_products.sql).
+ *   (supabase/migrations/0003_products.sql and 0004_product_stock.sql).
  * - Local dev fallback: .data/products.json and .data/uploads/.
  */
 
@@ -20,14 +20,21 @@ interface ProductRow {
   slug: string;
   data: Product;
   hidden: boolean;
+  /** Live count, reduced by sales. Missing or null until first set: use data.stock. */
+  stock?: number | null;
   created_at: string;
 }
 
 interface ProductStore {
   /** `fresh` skips the shop's short-lived cache. */
   list(fresh: boolean): Promise<ProductRow[]>;
-  /** Throws when `isNew` and the id or slug is already taken. */
-  save(product: Product, isNew: boolean): Promise<void>;
+  /**
+   * Throws when `isNew` and the id or slug is already taken. With `setStock` false the live
+   * count is left alone, so saving a product never undoes a sale made in the meantime.
+   */
+  save(product: Product, opts: { isNew: boolean; setStock: boolean }): Promise<void>;
+  /** Atomically take units off a product (never below 0). Returns the count before. */
+  takeStock(product: Product, quantity: number): Promise<number>;
   /** Stores a photo and returns the URL to show it from. */
   savePhoto(name: string, bytes: Buffer): Promise<string>;
   photoPrefix: string;
@@ -52,7 +59,7 @@ function supabaseProducts(): ProductStore {
     async list(fresh) {
       const { data, error } = await (fresh ? live : cached)
         .from("products")
-        .select("id, slug, data, hidden, created_at")
+        .select("*")
         .order("created_at", { ascending: false });
       if (error) {
         // Table not created yet: keep the shop open with the starting products.
@@ -64,13 +71,31 @@ function supabaseProducts(): ProductStore {
       }
       return data as ProductRow[];
     },
-    async save(product, isNew) {
+    async save(product, { isNew, setStock }) {
       const { hidden = false, ...data } = product;
-      const row = { id: product.id, slug: product.slug, data, hidden, updated_at: new Date().toISOString() };
+      const row = {
+        id: product.id,
+        slug: product.slug,
+        data,
+        hidden,
+        updated_at: new Date().toISOString(),
+        ...(setStock ? { stock: product.stock } : {}),
+      };
       const { error } = isNew
         ? await live.from("products").insert(row)
         : await live.from("products").upsert(row, { onConflict: "id" });
       if (error) throw error;
+    },
+    async takeStock(product, quantity) {
+      const { hidden: _hidden, ...data } = product;
+      const { data: before, error } = await live.rpc("take_stock", {
+        p_id: product.id,
+        p_slug: product.slug,
+        p_data: data,
+        p_qty: quantity,
+      });
+      if (error) throw error;
+      return before as number;
     },
     async savePhoto(name, bytes) {
       const { error } = await live.storage
@@ -101,11 +126,25 @@ function fileProducts(): ProductStore {
     }
   }
 
+  /** Read, change and write the file with no other write in between. */
+  function change<T>(fn: (rows: ProductRow[]) => T): Promise<T> {
+    const run = queue.then(async () => {
+      const rows = await load();
+      const result = fn(rows);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}.tmp`;
+      await fs.writeFile(tmp, JSON.stringify(rows, null, 2));
+      await fs.rename(tmp, file);
+      return result;
+    });
+    queue = run.catch(() => undefined);
+    return run;
+  }
+
   return {
     list: async () => (await load()).sort((a, b) => b.created_at.localeCompare(a.created_at)),
-    save(product, isNew) {
-      const run = queue.then(async () => {
-        const rows = await load();
+    save: (product, { isNew, setStock }) =>
+      change((rows) => {
         const at = rows.findIndex((r) => r.id === product.id);
         if (isNew && (at >= 0 || rows.some((r) => r.slug === product.slug))) throw new Error("Product already exists");
         const { hidden = false, ...data } = product;
@@ -114,18 +153,24 @@ function fileProducts(): ProductStore {
           slug: product.slug,
           data,
           hidden,
+          stock: setStock ? product.stock : rows[at]?.stock,
           created_at: rows[at]?.created_at ?? new Date().toISOString(),
         };
         if (at >= 0) rows[at] = row;
         else rows.push(row);
-        await fs.mkdir(path.dirname(file), { recursive: true });
-        const tmp = `${file}.${process.pid}.tmp`;
-        await fs.writeFile(tmp, JSON.stringify(rows, null, 2));
-        await fs.rename(tmp, file);
-      });
-      queue = run.catch(() => undefined);
-      return run;
-    },
+      }),
+    takeStock: (product, quantity) =>
+      change((rows) => {
+        let row = rows.find((r) => r.id === product.id);
+        if (!row) {
+          const { hidden = false, ...data } = product;
+          row = { id: product.id, slug: product.slug, data, hidden, created_at: new Date().toISOString() };
+          rows.push(row);
+        }
+        const before = row.stock ?? row.data.stock;
+        row.stock = Math.max(0, before - quantity);
+        return before;
+      }),
     async savePhoto(name, bytes) {
       const target = localPhotoPath(name);
       await fs.mkdir(path.dirname(target), { recursive: true });
@@ -150,7 +195,7 @@ export function isOwnPhoto(url: string): boolean {
 
 const load = cache(async (fresh: boolean): Promise<Product[]> => {
   const rows = await productStore().list(fresh);
-  const saved = new Map(rows.map((r) => [r.id, { ...r.data, id: r.id, slug: r.slug, hidden: r.hidden }]));
+  const saved = new Map(rows.map((r) => [r.id, { ...r.data, id: r.id, slug: r.slug, hidden: r.hidden, stock: r.stock ?? r.data.stock }]));
   const seedIds = new Set(SEED_PRODUCTS.map((p) => p.id));
   // New pieces first, then the starting products in their usual order.
   return [
@@ -161,6 +206,44 @@ const load = cache(async (fresh: boolean): Promise<Product[]> => {
 
 /** Everything, hidden products included, always up to date. For checkout, orders and the studio. */
 export const getAllProducts = () => load(true);
+
+export interface StockProblem {
+  name: string;
+  /** "short": more was sold than was in stock. "failed": the count couldn't be updated. */
+  kind: "short" | "failed";
+}
+
+/**
+ * Take a paid order's items off the stock. Call once per order. Never throws: the customer has
+ * already paid, so problems are returned for the shop owner to sort out.
+ */
+export async function takeOrderStock(lines: { productId: string; name: string; quantity: number }[]): Promise<StockProblem[]> {
+  // One total per product: colours and sizes share the same stock.
+  const totals = new Map<string, { name: string; quantity: number }>();
+  for (const l of lines) {
+    const t = totals.get(l.productId);
+    if (t) t.quantity += l.quantity;
+    else totals.set(l.productId, { name: l.name, quantity: l.quantity });
+  }
+  const problems: StockProblem[] = [];
+  let catalog: Product[] = [];
+  try {
+    catalog = await getAllProducts();
+  } catch (err) {
+    console.error("[catalog] couldn't load products to update stock", err);
+  }
+  for (const [id, { name, quantity }] of totals) {
+    try {
+      const product = catalog.find((p) => p.id === id);
+      if (!product) throw new Error("Product not found");
+      if ((await productStore().takeStock(product, quantity)) < quantity) problems.push({ name, kind: "short" });
+    } catch (err) {
+      console.error(`[catalog] stock not updated for ${id} (-${quantity})`, err);
+      problems.push({ name, kind: "failed" });
+    }
+  }
+  return problems;
+}
 
 /** What customers can see. May be cached between studio edits. */
 export const getShopProducts = async () => (await load(false)).filter((p) => !p.hidden);

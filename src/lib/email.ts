@@ -2,7 +2,7 @@ import "server-only";
 import type { OrderDetails, StoredOrder } from "@/lib/orders";
 import { formatPrice, siteUrl } from "@/lib/format";
 import { findProduct, getColor, getSize, hoursLabel } from "@/lib/products";
-import { getAllProducts } from "@/lib/catalog";
+import { getAllProducts, type StockProblem } from "@/lib/catalog";
 import { expectedShipBy, formatDate, hasMadeToOrder, stageInfo, trackingUrl } from "@/lib/tracking";
 
 /**
@@ -117,7 +117,7 @@ function shopOwnerEmails(): string[] {
 }
 
 /** Sent to the shop owner when an order is paid: what to make and where it goes. */
-export async function sendNewOrderNotification(order: OrderDetails): Promise<boolean> {
+export async function sendNewOrderNotification(order: OrderDetails, stockProblems: StockProblem[] = []): Promise<boolean> {
   const to = shopOwnerEmails();
   if (to.length === 0) return false;
 
@@ -164,6 +164,16 @@ export async function sendNewOrderNotification(order: OrderDetails): Promise<boo
     <p style="color:#55705f;margin:0">
       ${madeToOrder ? "Has pieces to crochet" : "Ready to ship"}${totalHours ? ` · ${esc(hoursLabel(totalHours))} of work` : ""}${shipBy ? ` · ship by <strong style="color:#0a3d2c">${esc(formatDate(shipBy))}</strong>` : ""}
     </p>
+    ${stockProblems
+      .map(
+        (p) =>
+          `<p style="background:#ffdd9f;border-radius:12px;padding:12px 16px;margin:16px 0 0"><strong>Check ${esc(p.name)}:</strong> ${
+            p.kind === "short"
+              ? "this order has more than you had left. You may need to make another or write to the customer."
+              : "its stock couldn't be updated. Please correct the number in the studio."
+          }</p>`,
+      )
+      .join("")}
     <table style="width:100%;font-size:14px;margin-top:20px;border-collapse:collapse">${rows}
       <tr><td style="padding:8px 0;color:#55705f">Shipping paid</td><td style="text-align:right;color:#55705f">${formatPrice(order.amountShippingCents)}</td></tr>
       <tr><td style="padding:4px 0;font-weight:bold">Total</td><td style="text-align:right;font-weight:bold">${formatPrice(order.amountTotalCents)}</td></tr>

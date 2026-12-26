@@ -83,7 +83,7 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
     setError(null);
     startSaving(async () => {
       try {
-        const result = await saveProductAction(id, draft);
+        const result = await saveProductAction(id, draft, draft.stock.trim() !== initial.stock);
         if (result?.error) setError(result.error);
       } catch (err) {
         // Next.js signals the redirect after a successful save by throwing.
@@ -223,7 +223,10 @@ export function ProductForm({ id, initial, notice }: { id: string | null; initia
           <Field label={madeToOrder ? "How many you can take on" : "In stock"}><input {...text("stock")} required inputMode="numeric" /></Field>
           <Field label="Most per order"><input {...text("maxPerOrder")} required inputMode="numeric" /></Field>
         </div>
-        <p className="text-xs text-ink-soft">Set {madeToOrder ? "how many you can take on" : "stock"} to 0 to show the product as sold out. The number doesn&apos;t go down by itself when you sell one.</p>
+        <p className="text-xs text-ink-soft">{madeToOrder
+            ? "This goes down by itself with each paid order. At 0 the product shows as sold out, so raise it when you can take on more."
+            : "This goes down by itself with each paid order. At 0 the product shows as sold out."}{" "}
+          If you cancel or refund an order, add the pieces back here.</p>
       </Card>
 
       <Card title="Yarn & care" intro="Optional.">

@@ -1,7 +1,9 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { orders, type OrderDetails, type OrderLine, type OrderStatus } from "@/lib/orders";
+import { takeOrderStock } from "@/lib/catalog";
 import { sendNewOrderNotification, sendOrderConfirmation } from "@/lib/email";
 import { trackingToken } from "@/lib/tracking";
 
@@ -117,16 +119,18 @@ async function fulfil(order: OrderDetails) {
     `[webhook] order ${order.sessionId} paid:`,
     order.lines.map((l) => `${l.quantity}x ${l.productId}/${l.colorId}/${l.sizeId}`).join(", "),
   );
-  // Add more here: decrement inventory, push made-to-order items to the maker's queue, etc.
   // The status is already "paid" at this point, so failures below are logged rather than
   // retried — make anything critical idempotent and safe to re-run from your admin tooling.
+  const stockProblems = await takeOrderStock(order.lines);
+  // Show the new stock in the shop straight away.
+  revalidatePath("/", "layout");
   try {
     await sendOrderConfirmation(order);
   } catch (err) {
     console.error(`[webhook] confirmation email failed for ${order.sessionId}`, err);
   }
   try {
-    await sendNewOrderNotification(order);
+    await sendNewOrderNotification(order, stockProblems);
   } catch (err) {
     console.error(`[webhook] new-order email to the shop failed for ${order.sessionId}`, err);
   }
