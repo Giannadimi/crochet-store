@@ -15,13 +15,13 @@ export const dynamic = "force-dynamic";
 const PAGE_SIZE = 20;
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
-  const staff = await requireStaff("products", "/admin/products");
+  await requireStaff("products", "/admin/products");
   const all = await getAllProducts();
   const page = clampPage(parsePage((await searchParams).page), all.length, PAGE_SIZE);
 
   return (
     <div>
-      <AdminHeader staff={staff} title="Products" current="products" />
+      <AdminHeader title="Products" />
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <p className="text-sm text-ink-soft">
           {all.length} products, {all.filter((p) => p.hidden).length} hidden from the shop

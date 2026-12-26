@@ -19,7 +19,7 @@ export default async function TeamPage() {
   }));
   return (
     <div>
-      <AdminHeader staff={staff} title="Team" current="team" />
+      <AdminHeader title="Team" />
       <TeamManager members={members} me={staff.id} />
     </div>
   );

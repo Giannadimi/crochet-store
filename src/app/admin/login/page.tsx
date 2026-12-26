@@ -24,8 +24,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-sm py-12">
-      <p className="eyebrow text-magenta-deep">Studio</p>
-      <h1 className="mt-2 font-display text-4xl">{view === "setup" ? "Create the owner account" : "Sign in"}</h1>
+      <h1 className="font-display text-4xl">{view === "setup" ? "Create the owner account" : "Sign in"}</h1>
       {view === "login" && <LoginForm next={next} />}
       {view === "setup" && <SetupForm />}
       {view === "off" && (

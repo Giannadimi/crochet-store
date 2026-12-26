@@ -24,7 +24,7 @@ const PAGE_SIZE = 20;
 type Search = Promise<{ queue?: string | string[]; other?: string | string[] }>;
 
 export default async function AdminOrdersPage({ searchParams }: { searchParams: Search }) {
-  const staff = await requireStaff("orders");
+  await requireStaff("orders");
   const q = await searchParams;
   const [open, other, catalog] = await Promise.all([
     orders().pageOrders("open", parsePage(q.queue), PAGE_SIZE),
@@ -36,7 +36,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <AdminHeader staff={staff} title="Orders" current="orders" />
+      <AdminHeader title="Orders" />
 
       <OrderTable id="queue" title={`To make & ship (${open.total})`} rows={open.orders} catalog={catalog} empty="Nothing in the queue. Time for a coffee ☕" />
       <Pager label="Orders to make and ship" page={open.page} total={open.total} size={PAGE_SIZE} href={(p) => href(p, other.page, "queue")} />

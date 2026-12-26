@@ -12,7 +12,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const { saved } = await searchParams;
   return (
     <div>
-      <AdminHeader staff={staff} title="My account" current="account" />
+      <AdminHeader title="My account" />
       <p className="mt-3 text-sm text-ink-soft">
         {staff.email} · {ROLES[staff.role].label}: {ROLES[staff.role].detail.toLowerCase()}
       </p>
