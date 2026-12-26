@@ -58,7 +58,7 @@ src/
     stripe.ts, orders.ts, order-store-*.ts, email.ts, format.ts
 public/sw.js                       # Service worker (network-first pages, cache-first static assets)
 public/icons/                      # 192, 512, maskable 512, apple-touch-icon (npm run icons)
-supabase/migrations/               # Run in order: orders, order tracking, products
+supabase/migrations/               # Run in order: orders, order tracking, products, stock, server access
 ```
 
 ## Order tracker & studio
@@ -80,7 +80,7 @@ Update orders in the studio at `/admin`:
 
 Add and edit products at `/admin/products`. Changes show in the shop straight away.
 
-- In production, run `supabase/migrations/0003_products.sql` and `0004_product_stock.sql` first. They create
+- In production, run every file in `supabase/migrations/` in order first. They create
   the `products` table, the public `product-images` bucket and the stock counter. Until then the shop
   keeps showing the starting products.
 - The starting products live in `src/lib/seed-products.ts`. Editing one in the studio saves a copy that
