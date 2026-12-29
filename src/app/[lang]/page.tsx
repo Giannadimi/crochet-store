@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { Catalog } from "@/components/Catalog";
+import Link from "next/link";
 import { Hero } from "@/components/Hero";
 import { HoursChart } from "@/components/HoursChart";
 import { Marquee } from "@/components/Marquee";
+import { ProductGrid } from "@/components/ProductGrid";
 import { Rich } from "@/components/Rich";
 import { getShopProducts } from "@/lib/catalog";
 import { formatWholePrice } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { alternates, pageI18n } from "@/lib/messages";
+import { byCategory, shopPath } from "@/lib/shop";
 import { FREE_SHIPPING_THRESHOLD_CENTS, maxQuantity, type Product, type ProductKind } from "@/lib/products";
 
 const HERO_KINDS: ProductKind[] = ["cardigan", "keychain", "bucket-hat"];
@@ -27,19 +28,37 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function HomePage({ params }: { params: Params }) {
-  const { lang, m } = await pageI18n(params);
+  const { lang, m, href } = await pageI18n(params);
   const products = await getShopProducts(lang);
   const facts = m.facts.list.map((f) => fmt(f, { price: formatWholePrice(FREE_SHIPPING_THRESHOLD_CENTS, lang) }));
+  const groups = byCategory(products);
   return (
     <>
       <Hero products={heroPicks(products)} />
       <Marquee label={m.facts.label} facts={facts} />
 
-      <section id="shop" className="wrap section scroll-mt-16">
-        <Suspense fallback={<div className="h-96" />}>
-          <Catalog products={products} />
-        </Suspense>
-      </section>
+      {/* One row per category. */}
+      <div id="shop" className="wrap section scroll-mt-16 space-y-14 md:space-y-20">
+        {groups.length === 0 && <p className="text-ink-soft">{m.catalog.empty}</p>}
+        {groups.map(({ category, products: all }) => (
+          <section key={category} aria-labelledby={category}>
+            <div className="mb-6 flex items-end justify-between gap-4 md:mb-8">
+              <div>
+                <h2 id={category} className="title">{m.nav[category]}</h2>
+                <p className="mt-1.5 text-ink-soft">{m.catalog[`${category}Intro`]}</p>
+              </div>
+              <Link
+                href={href(shopPath(category))}
+                aria-describedby={category}
+                className="shrink-0 rounded-full border-[1.5px] border-ink px-4 py-2.5 text-sm font-semibold transition hover:bg-ink hover:text-white"
+              >
+                {fmt(m.catalog.seeAll, { n: all.length })}
+              </Link>
+            </div>
+            <ProductGrid products={all.slice(0, 4)} />
+          </section>
+        ))}
+      </div>
 
       <section id="craft" className="scroll-mt-16 bg-green text-white">
         <div className="wrap section grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">

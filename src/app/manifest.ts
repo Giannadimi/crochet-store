@@ -20,9 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: en.nav.accessories, url: "/?category=accessories#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: en.nav.wearables, url: "/?category=wearables#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: en.nav.madeToOrder, url: "/?category=made-to-order#shop", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.accessories, url: "/shop/accessories", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.wearables, url: "/shop/wearables", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: en.nav.madeToOrder, url: "/shop/made-to-order", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
   };
 }

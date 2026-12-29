@@ -31,8 +31,8 @@ export function Hero({ products }: { products: Product[] }) {
             {m.hero.intro}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="#shop" className="rounded-full px-6 py-3 text-[0.9375rem] font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>{m.hero.shop}</Link>
-            <Link href={href("/?category=made-to-order#shop")} className="rounded-full border-[1.5px] border-current px-6 py-3 text-[0.9375rem] font-semibold hover:underline">
+            <Link href={href("/shop")} className="rounded-full px-6 py-3 text-[0.9375rem] font-semibold transition hover:opacity-85" style={{ backgroundColor: tone.text, color: tone.id === "green" ? tone.bg : "#ffffff" }}>{m.hero.shop}</Link>
+            <Link href={href("/shop/made-to-order")} className="rounded-full border-[1.5px] border-current px-6 py-3 text-[0.9375rem] font-semibold hover:underline">
               {m.hero.madeToOrder}
             </Link>
           </div>

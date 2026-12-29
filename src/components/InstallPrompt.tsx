@@ -48,7 +48,8 @@ export function InstallPrompt() {
     if (isStandalone()) return;
 
     const showIfAllowed = (force = false) => {
-      if (!force && recentlyDismissed()) return;
+      // Never over a product by itself: it would cover the Add to basket button on phones.
+      if (!force && (recentlyDismissed() || location.pathname.includes("/products/"))) return;
       const evt = window.__installPrompt ?? null;
       if (evt) {
         setDeferred(evt);

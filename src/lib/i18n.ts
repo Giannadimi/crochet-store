@@ -9,6 +9,8 @@ import type { Availability } from "@/lib/products";
 export const LANGS = ["en", "el"] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = "en";
+/** The EN / ΕΛ switcher is hidden for now. Set to true to show it again. */
+export const SHOW_LANGUAGE_SWITCHER: boolean = false;
 /** Remembers the language someone picked with the switcher. Read in src/proxy.ts. */
 export const LANG_COOKIE = "lang";
 export const LANG_NAMES: Record<Lang, { short: string; full: string }> = {

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LANG_COOKIE, localPath, stripLang } from "@/lib/i18n";
+import { isShopPage, shopPath } from "@/lib/shop";
 
 /**
  * Language in the address: English pages are at "/…" (served from app/[lang] as "en"), Greek at "/el/…".
@@ -9,6 +10,15 @@ import { LANG_COOKIE, localPath, stripLang } from "@/lib/i18n";
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
   const first = url.pathname.split("/")[1];
+
+  // Categories used to be filters on the home page: keep old links and installed app shortcuts working.
+  const category = url.searchParams.get("category");
+  if (category && isShopPage(category) && stripLang(url.pathname) === "/") {
+    url.pathname = localPath(first === "el" ? "el" : "en", shopPath(category));
+    url.searchParams.delete("category");
+    return NextResponse.redirect(url, 308);
+  }
+
   if (first === "el") return NextResponse.next();
   if (first === "en") {
     url.pathname = stripLang(url.pathname);

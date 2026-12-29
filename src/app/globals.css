@@ -103,8 +103,7 @@ body {
 }
 
 /* The studio (/admin) is a work tool: one plain font, small corners, and the green, pink and cream
-   of its flower logo. It reuses the
-   shop's classes, so changing the tokens here restyles every studio page. */
+   of its flower logo. It reuses the shop's classes, so changing the tokens here restyles every studio page. */
 @layer base {
   .studio {
     --color-linen: #fffaf1;

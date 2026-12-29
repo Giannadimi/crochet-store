@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { useI18n } from "@/components/I18nProvider";
+import { Flower } from "@/components/Flower";
 import { ProductPicture } from "@/components/ProductPicture";
 import { Rich } from "@/components/Rich";
 import { FREE_SHIPPING_THRESHOLD_CENTS, maxQuantity } from "@/lib/products";
@@ -114,7 +115,7 @@ export function CartDrawer() {
             {remainingForFree > 0 ? (
               <Rich text={m.basket.awayFromFree} vars={{ price: <strong>{price(remainingForFree)}</strong> }} />
             ) : (
-              <strong>{m.basket.freeUnlocked}</strong>
+              <strong className="flex items-center gap-2"><Flower className="h-4 w-4 text-green" />{m.basket.freeUnlocked}</strong>
             )}
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-oat" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={m.basket.progress}>
@@ -135,7 +136,7 @@ export function CartDrawer() {
               return (
                 <li key={l.key} className="flex gap-4 py-5">
                   <Link
-                    href={href(`/products/${l.product.slug}`)}
+                    href={href(`/products/${l.product.slug}?color=${l.color.id}`)}
                     onClick={close}
                     className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-butter"
                   >
@@ -143,14 +144,15 @@ export function CartDrawer() {
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex justify-between gap-2">
-                      <Link href={href(`/products/${l.product.slug}`)} onClick={close} className="font-medium hover:underline">
+                      <Link href={href(`/products/${l.product.slug}?color=${l.color.id}`)} onClick={close} className="font-medium hover:underline">
                         {l.product.name}
                       </Link>
                       <span className="shrink-0 font-medium">{price(l.lineTotalCents)}</span>
                     </div>
                     <p className="text-sm text-ink-soft">
                       {l.color.name}
-                      {l.size.id !== "one-size" && ` · ${l.size.label}`} · {price(l.unitPriceCents)}
+                      {l.size.id !== "one-size" && ` · ${l.size.label}`}
+                      {l.quantity > 1 && ` · ${l.quantity} × ${price(l.unitPriceCents)}`}
                     </p>
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="flex items-center rounded-full border-[1.5px] border-ink">

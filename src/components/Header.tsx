@@ -9,19 +9,20 @@ import { useI18n } from "@/components/I18nProvider";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { SHOW_INSTALL_EVENT } from "@/components/InstallPrompt";
 import { INSTAGRAM_URL } from "@/lib/brand";
-import { fmt } from "@/lib/i18n";
+import { fmt, SHOW_LANGUAGE_SWITCHER, stripLang } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/#shop", label: "shopAll" },
-  { href: "/?category=accessories#shop", label: "accessories" },
-  { href: "/?category=wearables#shop", label: "wearables" },
-  { href: "/?category=made-to-order#shop", label: "madeToOrder" },
+  { href: "/shop", label: "shopAll" },
+  { href: "/shop/accessories", label: "accessories" },
+  { href: "/shop/wearables", label: "wearables" },
+  { href: "/shop/made-to-order", label: "madeToOrder" },
   { href: "/#craft", label: "craft" },
 ] as const;
 
 export function Header() {
   const { itemCount, open, hydrated } = useCart();
   const { m, href } = useI18n();
+  const path = stripLang(usePathname());
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
@@ -36,12 +37,12 @@ export function Header() {
 
         <nav className="hidden gap-5 lg:flex xl:gap-6" aria-label={m.nav.main}>
           {NAV.map((n) => (
-            <Link key={n.href} href={href(n.href)} className="nav-link whitespace-nowrap">{m.nav[n.label]}</Link>
+            <Link key={n.href} href={href(n.href)} aria-current={path === n.href ? "page" : undefined} className="nav-link whitespace-nowrap decoration-2 aria-[current]:underline">{m.nav[n.label]}</Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSwitcher className="hidden sm:grid" />
+          {SHOW_LANGUAGE_SWITCHER && <LanguageSwitcher className="hidden sm:grid" />}
           <button
             onClick={open}
             className="relative flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent"
@@ -129,7 +130,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5 px-6 pb-8 pt-8 text-[0.9375rem] font-medium">
-          <div className="w-full"><LanguageSwitcher full className="grid sm:hidden" /></div>
+          {SHOW_LANGUAGE_SWITCHER && <div className="w-full"><LanguageSwitcher full className="grid sm:hidden" /></div>}
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
             @jasmine.crochet.gr
           </a>

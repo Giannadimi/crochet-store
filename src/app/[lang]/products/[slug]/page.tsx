@@ -8,6 +8,7 @@ import { lowestPriceCents, maxQuantity } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { alternates, pageI18n } from "@/lib/messages";
+import { shopPath } from "@/lib/shop";
 import { toneAt } from "@/lib/tones";
 
 type Params = Promise<{ lang: string; slug: string }>;
@@ -70,9 +71,9 @@ export default async function ProductPage({ params }: { params: Params }) {
         tone={toneAt(tone)}
         breadcrumb={
           <nav className="text-sm text-ink-soft" aria-label={m.product.breadcrumb}>
-            <Link href={href("/#shop")} className="hover:underline">{m.product.shop}</Link>
+            <Link href={href("/shop")} className="hover:underline">{m.product.shop}</Link>
             <span className="mx-2" aria-hidden>/</span>
-            <Link href={href(`/?category=${product.category}#shop`)} className="hover:underline">{m.nav[product.category]}</Link>
+            <Link href={href(shopPath(product.category))} className="hover:underline">{m.nav[product.category]}</Link>
           </nav>
         }
       />

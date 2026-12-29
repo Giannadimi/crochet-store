@@ -16,3 +16,10 @@ export const LOGOS = {
 } as const;
 
 export const INSTAGRAM_URL = "https://www.instagram.com/jasmine.crochet.gr/";
+
+/** "Follow us" in the footer. Paste the address of a profile to show it; empty ones stay hidden. */
+export const SOCIALS = [
+  { id: "instagram", label: "Instagram", url: INSTAGRAM_URL },
+  { id: "tiktok", label: "TikTok", url: "" },
+  { id: "facebook", label: "Facebook", url: "" },
+] as const;

@@ -1,11 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useLayoutEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductPicture } from "@/components/ProductPicture";
 import { StockNote } from "@/components/StockNote";
-import { FREE_SHIPPING_THRESHOLD_CENTS, unitPriceCents, type Product } from "@/lib/products";
+import { FREE_SHIPPING_THRESHOLD_CENTS, lowestPriceCents, unitPriceCents, type Product, type SizeOption } from "@/lib/products";
 import { Flower } from "@/components/Flower";
 import { useI18n } from "@/components/I18nProvider";
 import { formatWholePrice } from "@/lib/format";
@@ -26,7 +26,13 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
   const { lang, m, price: money, hours, hoursStart, availability } = useI18n();
   const { addItem, open, remainingFor, hydrated } = useCart();
   const [color, setColor] = useState(product.colors[0]);
-  const [size, setSize] = useState(product.sizes[0]);
+  const oneSize = product.sizes.length === 1;
+  // Never chosen for the customer: a wrong size is easy to miss and slow to remake.
+  const [size, setSize] = useState<SizeOption | null>(oneSize ? product.sizes[0] : null);
+  const [askSize, setAskSize] = useState(false);
+  const sizesRef = useRef<HTMLFieldSetElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const [addInView, setAddInView] = useState(true);
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState(0);
   const photos = product.images ?? [];
@@ -35,11 +41,25 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
   // Before hydration we don't know what's already in the cart; assume nothing.
   const remaining = hydrated ? remainingFor(product) : Math.min(product.stock, product.maxPerOrder);
   const quantity = Math.max(1, Math.min(qty, remaining));
-  const price = unitPriceCents(product, size);
-  const oneSize = product.sizes.length === 1;
+  const price = size ? unitPriceCents(product, size) : lowestPriceCents(product);
+  const priceVaries = !size && product.sizes.some((s) => unitPriceCents(product, s) !== price);
+
+  useEffect(() => {
+    const button = addRef.current;
+    if (!button) return;
+    const observer = new IntersectionObserver(([entry]) => setAddInView(entry.isIntersecting));
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, []);
 
   function add() {
     if (remaining <= 0) return;
+    if (!size) {
+      setAskSize(true);
+      sizesRef.current?.scrollIntoView({ block: "center" });
+      sizesRef.current?.querySelector("input")?.focus({ preventScroll: true });
+      return;
+    }
     addItem(product, { colorId: color.id, sizeId: size.id, quantity });
     setQty(1);
     setAdded(true);
@@ -82,7 +102,7 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
         <h1 className="title mt-3">{product.name}</h1>
         {product.tagline && <p className="mt-2 text-ink-soft">{product.tagline}</p>}
         <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-xl font-semibold">{money(price)}</span>
+          <span className="text-xl font-semibold">{priceVaries && <span className="text-base font-normal">{m.product.from} </span>}{money(price)}</span>
           <span className="rounded-full bg-butter px-3 py-1 text-xs font-medium">{availability(product.availability)}</span>
         </p>
 
@@ -114,7 +134,7 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
 
         {/* Size / fit */}
         {!oneSize && (
-          <fieldset className="mt-6">
+          <fieldset ref={sizesRef} className="mt-6" aria-describedby={askSize && !size ? "size-first" : undefined}>
             <legend className="text-sm font-semibold">{m.product.size}</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {product.sizes.map((s) => (
@@ -123,7 +143,7 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
                     type="radio"
                     name="size"
                     value={s.id}
-                    checked={s.id === size.id}
+                    checked={s.id === size?.id}
                     onChange={() => setSize(s)}
                     className="peer sr-only"
                   />
@@ -134,7 +154,8 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
                 </label>
               ))}
             </div>
-            {size.fit && <p className="mt-2 text-sm text-ink-soft">{size.fit}</p>}
+            {askSize && !size && <p id="size-first" role="alert" className="mt-2 text-sm font-medium text-magenta-deep">{m.product.sizeFirst}</p>}
+            {size?.fit && <p className="mt-2 text-sm text-ink-soft">{size.fit}</p>}
           </fieldset>
         )}
         {oneSize && product.dimensions && <p className="mt-6 text-sm text-ink-soft">{fmt(m.product.oneSize, { size: product.dimensions })}</p>}
@@ -146,10 +167,10 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
             <span className="w-8 text-center tabular-nums" aria-live="polite" aria-label={m.product.quantity}>{quantity}</span>
             <button className="qty-btn h-12 w-12" onClick={() => setQty(quantity + 1)} disabled={quantity >= remaining} aria-label={m.product.increase}>+</button>
           </div>
-          <button onClick={add} disabled={remaining <= 0} className="btn-primary h-12 flex-1 whitespace-nowrap">
+          <button ref={addRef} onClick={add} disabled={remaining <= 0} className="btn-primary h-12 flex-1 whitespace-nowrap">
             {remaining <= 0
               ? product.stock === 0 ? m.product.soldOut : m.product.limitReached
-              : added ? m.product.added : fmt(m.product.add, { price: money(price * quantity) })}
+              : added ? m.product.added : !size ? m.product.chooseSize : fmt(m.product.add, { price: money(price * quantity) })}
           </button>
         </div>
         <div className="mt-3 space-y-1">
@@ -197,6 +218,22 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
             </p>
           </details>
         </div>
+
+        {/* Phones: the price and button stay in reach while the main button is off the screen. */}
+        {remaining > 0 && (
+          <div
+            inert={addInView}
+            className={`sticky bottom-0 z-30 -mx-5 mt-8 flex items-center justify-between gap-4 border-t border-oat-dark bg-white px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 transition-opacity md:hidden ${addInView ? "opacity-0" : ""}`}
+          >
+            <p className="min-w-0 text-sm">
+              <span className="block truncate text-ink-soft">{[color.name, !oneSize && size?.label].filter(Boolean).join(" · ")}</span>
+              <span className="font-semibold">{priceVaries && <span className="font-normal">{m.product.from} </span>}{money(price * quantity)}</span>
+            </p>
+            <button onClick={add} className="btn-primary h-12 shrink-0 whitespace-nowrap">
+              {added ? m.product.added : size ? m.product.addShort : m.product.chooseSize}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

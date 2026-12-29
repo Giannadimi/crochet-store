@@ -35,18 +35,18 @@
       "Made by hand",
       "Never by machine",
       "Free shipping over {price}",
-      "Tracked delivery across the EU & UK",
       "Made in your size and colour"
     ]
   },
   "catalog": {
     "title": "The goods",
-    "filter": "Filter products",
+    "categories": "Categories",
+    "seeAll": "See all {n}",
+    "accessoriesIntro": "Little things for every day, and easy gifts.",
+    "wearablesIntro": "Tops, hats, shawls and cardigans.",
     "all": "All",
-    "days": "{min}–{max} days",
     "madeToOrderIntro": "These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is shown on each piece, and we email you tracking as soon as it ships.",
-    "empty": "Nothing here right now. New pieces are on the way.",
-    "instagram": "See what's on the hook"
+    "empty": "Nothing here right now. New pieces are on the way."
   },
   "product": {
     "readyToShip": "Ready to ship",
@@ -60,11 +60,14 @@
     "shop": "Shop",
     "colour": "Colour:",
     "size": "Size & fit",
+    "chooseSize": "Choose a size",
+    "sizeFirst": "Choose a size to add this to your basket.",
     "oneSize": "Size: {size}",
     "quantity": "Quantity",
     "decrease": "Decrease quantity",
     "increase": "Increase quantity",
     "add": "Add to basket · {price}",
+    "addShort": "Add to basket",
     "added": "Added ✓",
     "limitReached": "Order limit reached",
     "limit": "Limit {n} per order.",
@@ -115,7 +118,7 @@
     "title": "Your basket",
     "close": "Close basket",
     "awayFromFree": "You're {price} away from free shipping",
-    "freeUnlocked": "🧶 You've unlocked free tracked shipping",
+    "freeUnlocked": "You've unlocked free tracked shipping",
     "progress": "Progress to free shipping",
     "empty": "Your basket is empty",
     "emptyText": "Every piece is hooked by hand in small batches.",
@@ -150,6 +153,7 @@
     "helpTitle": "Help",
     "aboutTitle": "About",
     "contact": "Contact",
+    "followTitle": "Follow us",
     "secure": "Secure payment by Stripe"
   },
   "notFound": {

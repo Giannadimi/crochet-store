@@ -78,7 +78,8 @@ keep their texts there instead, in the English and Greek boxes of the product fo
 empty shows the English text.
 
 `src/proxy.ts` picks the language: a first visit follows the browser, and the switcher's choice is
-remembered in a cookie. The studio and the shop owner's "new order" email are in English.
+remembered in a cookie. The switcher is hidden for now: set `SHOW_LANGUAGE_SWITCHER` in
+`src/lib/i18n.ts` to `true` to show it again. The studio and the shop owner's "new order" email are in English.
 
 ## Order tracker & studio
 
