@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useLayoutEffect, useState, type ReactNode } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ProductPicture } from "@/components/ProductPicture";
 import { StockNote } from "@/components/StockNote";
@@ -11,12 +12,20 @@ import { formatWholePrice } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import type { Tone } from "@/lib/tones";
 
-export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { product: Product; initialColorId?: string; tone: Tone; breadcrumb: ReactNode }) {
+/** Picks the colour in the address (?color=sage). On its own so the rest of the page can be built ahead of time. */
+function ColorFromAddress({ onColor }: { onColor: (id: string) => void }) {
+  const id = useSearchParams().get("color");
+  useLayoutEffect(() => {
+    if (id) onColor(id);
+    // Only when the address changes, so it never undoes the visitor's own choice.
+  }, [id]);
+  return null;
+}
+
+export function ProductDetail({ product, tone, breadcrumb }: { product: Product; tone: Tone; breadcrumb: ReactNode }) {
   const { lang, m, price: money, hours, hoursStart, availability } = useI18n();
   const { addItem, open, remainingFor, hydrated } = useCart();
-  const [color, setColor] = useState(
-    product.colors.find((c) => c.id === initialColorId) ?? product.colors[0],
-  );
+  const [color, setColor] = useState(product.colors[0]);
   const [size, setSize] = useState(product.sizes[0]);
   const [qty, setQty] = useState(1);
   const [photo, setPhoto] = useState(0);
@@ -40,6 +49,9 @@ export function ProductDetail({ product, initialColorId, tone, breadcrumb }: { p
 
   return (
     <div className="-mt-28 grid md:grid-cols-2">
+      <Suspense fallback={null}>
+        <ColorFromAddress onColor={(id) => setColor((now) => product.colors.find((c) => c.id === id) ?? now)} />
+      </Suspense>
       {/* Half the screen in the product's colour, right up under the bar. */}
       <div className="relative aspect-square overflow-hidden md:sticky md:top-0 md:aspect-auto md:h-svh md:self-start" style={{ backgroundColor: tone.bg }}>
         {photos.length === 0 && (

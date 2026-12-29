@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkPending } from "@/components/LinkPending";
 
 export interface StatusTab {
   id: string;
@@ -7,7 +8,7 @@ export interface StatusTab {
 }
 
 /** Row of status filters above a studio list. The first tab is the default, so it has no ?status. */
-export function StatusTabs({ label, base, tabs, current }: { label: string; base: string; tabs: StatusTab[]; current: string }) {
+export function StatusTabs({ label, base, tabs, current }: { label: string; base: string; tabs: StatusTab[]; current: string | null }) {
   return (
     <nav aria-label={label} className="-mx-5 mt-5 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none]">
       {tabs.map((t, i) => (
@@ -15,10 +16,11 @@ export function StatusTabs({ label, base, tabs, current }: { label: string; base
           key={t.id}
           href={i === 0 ? base : `${base}?status=${t.id}`}
           aria-current={t.id === current ? "true" : undefined}
-          className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition ${t.id === current ? "bg-ink text-white" : "text-ink-soft hover:bg-oat hover:text-ink"}`}
+          className={`relative shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition ${t.id === current ? "bg-accent text-white" : "text-ink-soft hover:bg-oat hover:text-ink"}`}
         >
           {t.label}
-          {t.count !== undefined && <span className="ml-1.5 opacity-60">{t.count}</span>}
+          <LinkPending />
+          {t.count !== undefined && <span className="ml-1.5 tabular-nums opacity-70">{t.count}</span>}
         </Link>
       ))}
     </nav>

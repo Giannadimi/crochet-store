@@ -7,7 +7,7 @@ import {
   isSetupPassword,
   needsOwner,
   normaliseEmail,
-  requireStaff,
+  hasAccess,
   safeReturnPath,
   signOut,
   startSession,
@@ -47,7 +47,7 @@ export async function setupAction(_prev: SetupState | undefined, form: FormData)
   const fail = (error: string): SetupState => ({ error, ...person });
 
   if (!isSetupPassword(String(form.get("setupPassword") ?? ""))) return fail("The setup password isn't right.");
-  if (!(await needsOwner())) return fail("The studio already has an owner. Reload this page to sign in.");
+  if (!(await needsOwner())) return fail("The studio already has an owner. Go to the sign-in page.");
   const problem = checkPerson(person) ?? checkNewPassword(password, String(form.get("confirm") ?? ""));
   if (problem) return fail(problem);
 
@@ -87,8 +87,6 @@ export async function updateOrderAction(
 ): Promise<UpdateOrderState | undefined> {
   const sessionId = String(form.get("sessionId") ?? "");
   const orderPath = `/admin/orders/${encodeURIComponent(sessionId)}`;
-  await requireStaff("orders", orderPath);
-
   const stage = String(form.get("stage") ?? "") as FulfillmentStage;
   const note = String(form.get("note") ?? "").slice(0, 600);
   const rawUrl = String(form.get("trackingUrl") ?? "").trim();
@@ -99,6 +97,10 @@ export async function updateOrderAction(
     values: { stage, note, trackingUrl: rawUrl, notify },
   });
 
+  // An error rather than a redirect, so an expired login doesn't throw away a typed note.
+  if (!(await hasAccess("orders"))) {
+    return fail("You've been signed out, or your role no longer includes orders. Sign in again in another tab, then come back here and retry.");
+  }
   if (!sessionId.startsWith("cs_") || !FULFILLMENT_STAGES.includes(stage)) {
     return fail("Something was wrong with that update. Please try again.");
   }

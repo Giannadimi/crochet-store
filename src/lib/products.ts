@@ -119,6 +119,16 @@ export function lowestPriceCents(product: Product): number {
   return Math.min(...product.sizes.map((s) => unitPriceCents(product, s)));
 }
 
+export type StockStatus = "in-stock" | "low" | "sold-out" | "hidden";
+/** This many or fewer left counts as low stock in the studio. */
+const LOW_STOCK = 3;
+
+export function stockStatus(p: Product): StockStatus {
+  if (p.hidden) return "hidden";
+  if (p.stock === 0) return "sold-out";
+  return p.stock <= LOW_STOCK ? "low" : "in-stock";
+}
+
 /** For the studio, which is in English. The shop uses the texts in src/messages. */
 export function availabilityLabel(a: Availability): string {
   return a.type === "ready-to-ship"

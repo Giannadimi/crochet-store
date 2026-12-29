@@ -92,8 +92,8 @@ Update orders in the studio at `/admin`:
 1. Set `ADMIN_PASSWORD` (long and random) and `ORDER_LINK_SECRET` (`openssl rand -base64 32`).
    Set `ORDER_LINK_SECRET` once and don't change it, because changing it breaks links already emailed.
 2. In production, run every file in `supabase/migrations/` in order.
-3. Open `/admin`. The first time, enter `ADMIN_PASSWORD` and create the owner account with your own email and
-   password. After that, `ADMIN_PASSWORD` can't be used to sign in, but keep it set: the studio needs it, and
+3. Open `/admin/setup` once, enter `ADMIN_PASSWORD` and create the owner account with your own email and
+   password. From then on, everyone signs in at `/admin`. After that, `ADMIN_PASSWORD` can't be used to sign in, but keep it set: the studio needs it, and
    changing it signs everyone out.
 4. Sign in, pick an order, choose its stage and optionally add a note or tracking link.
    With "Email the customer" ticked (and Resend configured), they get an update email.
@@ -112,7 +112,7 @@ it when they first sign in. They can change it later under **My account**.
 
 Role changes, password resets and removals apply straight away. Roles are defined in `src/lib/roles.ts`.
 If the only owner forgets their password, delete their row from the `staff` table in Supabase (or from
-`.data/staff.json` locally) and open `/admin` to create the owner account again.
+`.data/staff.json` locally) and open `/admin/setup` to create the owner account again.
 
 ### Products
 
@@ -127,6 +127,14 @@ Add and edit products at `/admin/products`. Changes show in the shop straight aw
 - Stock goes down once when an order is paid (for made-to-order pieces, it counts how many you can take
   on). Unpaid checkouts don't reserve stock, so two people can buy the last piece at the same moment; the
   "New order" email warns you if that happens. Refunds don't add stock back.
+
+### Many visitors and orders
+
+- Home and product pages are built once and shared by every visitor. They're rebuilt when a product is saved
+  or sold, or after 5 minutes, so more visitors doesn't mean more database queries.
+- Checkout and order tracking only read the products in that basket or order.
+- The orders list is sorted, counted and searched by the database with indexes, one page at a time
+  (`supabase/migrations/0007_orders_at_scale.sql`).
 
 ## Testing webhooks locally
 

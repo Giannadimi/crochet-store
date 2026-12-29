@@ -14,6 +14,7 @@
   /* Calm neutral base so the playful logo carries the personality. */
   --color-linen: #ffffff; /* page background */
   --color-cream: #fff2dc; /* soft panels */
+  --color-brand-cream: #ffeed2; /* background of the flower-on-cream logo; used in the studio */
   --color-oat: #eee7ee; /* hairline borders, chips */
   --color-oat-dark: #d8ccd8;
   --color-ink: #0a3d2c; /* deep brand green for text: 11.6:1 */
@@ -101,16 +102,19 @@ body {
   }
 }
 
-/* The studio (/admin) is a work tool: one plain font, white and grey, small corners. It reuses the
+/* The studio (/admin) is a work tool: one plain font, small corners, and the green, pink and cream
+   of its flower logo. It reuses the
    shop's classes, so changing the tokens here restyles every studio page. */
 @layer base {
   .studio {
-    --color-linen: #f8f8f9;
-    --color-cream: #f3f3f5;
-    --color-oat: #ebebee;
-    --color-oat-dark: #dcdce1;
-    --color-ink: #18181b;
-    --color-ink-soft: #66666f;
+    --color-linen: #fffaf1;
+    --color-cream: #fff3e0;
+    --color-oat: #f1e7d6;
+    --color-oat-dark: #ddcfb8;
+    --color-ink: #0a3d2c;
+    --color-ink-soft: #55705f;
+    --color-accent: var(--color-green);
+    --color-accent-dark: var(--color-green-dark);
     --color-magenta-deep: #c02626; /* late, sold out, remove */
     --font-display: var(--font-outfit), var(--font-geom), ui-sans-serif, system-ui, sans-serif;
     --text-4xl: 1.625rem;
@@ -136,6 +140,13 @@ body {
   }
   .studio .btn-secondary {
     @apply rounded-lg border border-oat-dark px-4 py-2.5 text-sm font-medium hover:border-oat-dark hover:bg-oat/60 hover:text-ink;
+  }
+  /* 16px on phones: iPhones zoom the whole page in when a smaller box is tapped. */
+  .studio-input {
+    @apply w-full rounded-lg border border-oat-dark bg-white px-3 py-2.5 text-base outline-none transition placeholder:text-ink-soft/70 focus:border-accent focus:ring-2 focus:ring-accent/30 sm:text-sm;
+  }
+  .studio-card {
+    @apply rounded-xl border border-oat bg-white p-5 sm:p-6;
   }
   .icon-btn {
     @apply inline-grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink-soft transition hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-accent;

@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { CopyButton } from "@/components/CopyButton";
 import { StudioField, studioInput } from "@/components/StudioField";
 import { ROLES, type Role } from "@/lib/roles";
 import { teamAction } from "./actions";
@@ -45,6 +47,7 @@ export function TeamManager({ members, me }: { members: Member[]; me: string }) 
                   <br />
                   {state.temporary.password}
                 </p>
+                <CopyButton className="mt-3" label="Copy details" text={`${state.temporary.email}\n${state.temporary.password}`} />
               </>
             )}
           </div>
@@ -79,25 +82,34 @@ export function TeamManager({ members, me }: { members: Member[]; me: string }) 
                       </select>
                       <button name="intent" value="role" disabled={pending} className="btn-secondary px-4 py-2 text-sm">Save role</button>
                     </form>
-                    <form
-                      action={action}
-                      onSubmit={(e) => {
-                        if (!confirm(`Reset ${m.name}'s password? They'll be signed out and need a new temporary password.`)) e.preventDefault();
-                      }}
-                    >
+                    <form action={action}>
                       <input type="hidden" name="id" value={m.id} />
-                      <button name="intent" value="reset" disabled={pending} className="btn-secondary px-4 py-2 text-sm">Reset password</button>
+                      <ConfirmButton
+                        name="intent"
+                        value="reset"
+                        disabled={pending}
+                        className="btn-secondary px-4 py-2 text-sm"
+                        title={`Reset ${m.name}'s password?`}
+                        text="They'll be signed out, and you'll get a new temporary password to send them."
+                        confirm="Reset password"
+                      >
+                        Reset password
+                      </ConfirmButton>
                     </form>
-                    <form
-                      action={action}
-                      onSubmit={(e) => {
-                        if (!confirm(`Remove ${m.name}? They'll be signed out and won't be able to sign in.`)) e.preventDefault();
-                      }}
-                    >
+                    <form action={action}>
                       <input type="hidden" name="id" value={m.id} />
-                      <button name="intent" value="remove" disabled={pending} className="px-3 py-2 text-sm font-medium text-magenta-deep hover:underline">
+                      <ConfirmButton
+                        name="intent"
+                        value="remove"
+                        disabled={pending}
+                        className="px-3 py-2 text-sm font-medium text-magenta-deep hover:underline"
+                        title={`Remove ${m.name}?`}
+                        text="They'll be signed out and won't be able to sign in again."
+                        confirm={`Remove ${m.name}`}
+                        danger
+                      >
                         Remove
-                      </button>
+                      </ConfirmButton>
                     </form>
                   </div>
                 )}

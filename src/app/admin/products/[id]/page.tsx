@@ -22,16 +22,16 @@ export default async function EditProductPage({ params, searchParams }: Props) {
 
   return (
     <div>
-      <Link href="/admin/products" className="text-sm text-ink-soft hover:text-ink">← All products</Link>
+      <Link href="/admin/products" className="text-sm text-ink-soft hover:text-ink">← Products</Link>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <h1 className="min-w-0 break-words font-display text-4xl">{product.name}</h1>
         {!product.hidden && (
           <Link href={`/products/${product.slug}`} target="_blank" className="btn-secondary px-4 py-2 text-sm">View in shop ↗</Link>
         )}
       </div>
-      {/* Remount after each save so the form shows exactly what was stored. */}
+      {/* Remount after each save (`saved` is its time) so the form shows exactly what was stored. */}
       <ProductForm
-        key={JSON.stringify(product)}
+        key={`${saved}${JSON.stringify(product)}`}
         id={product.id}
         initial={toDraft({ ...product, el: greekTexts(product) })}
         notice={saved ? `${saved === "new" ? "Product added." : "Saved."} ${where}` : null}

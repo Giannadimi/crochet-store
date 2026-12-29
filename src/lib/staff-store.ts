@@ -9,7 +9,8 @@ import type { Role } from "@/lib/roles";
  * People who can sign in to the studio.
  *
  * - Production: Supabase table "staff" (supabase/migrations/0006_staff.sql).
- * - Local dev fallback: .data/staff.json.
+ * - Local dev fallback: .data/staff.json. Never used on Vercel, whose files disappear: accounts
+ *   would be lost and the studio would ask for a new owner again and again.
  */
 
 export interface StaffRow {
@@ -132,7 +133,10 @@ function fileStaff(): StaffStore {
 
 let store: StaffStore | null = null;
 export function staffStore(): StaffStore {
-  return (store ??= process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? supabaseStaff() : fileStaff());
+  if (store) return store;
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return (store = supabaseStaff());
+  if (process.env.VERCEL) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY: studio accounts can't be kept without them");
+  return (store = fileStaff());
 }
 
 /* ---------- Passwords ---------- */

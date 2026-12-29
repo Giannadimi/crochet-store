@@ -1,9 +1,9 @@
 const TONES = {
   grey: "bg-oat/70 text-ink-soft",
   green: "bg-green/10 text-green-dark",
-  purple: "bg-accent/10 text-accent-dark",
+  "solid-green": "bg-green text-white",
   amber: "bg-butter/45 text-[#7a4a00]",
-  blue: "bg-[#2563eb]/10 text-[#1d4fbf]",
+  pink: "bg-pink/45 text-[#7d1a58]",
   red: "bg-magenta-deep/10 text-magenta-deep",
 };
 

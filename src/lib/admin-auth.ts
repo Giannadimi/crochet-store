@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { can, homePath, type Area, type Role } from "@/lib/roles";
+import { can, type Area, type Role } from "@/lib/roles";
 import { staffStore, verifyPassword, type StaffRow } from "@/lib/staff-store";
 
 /**
@@ -60,11 +60,11 @@ export async function requireSignedIn(returnTo?: string): Promise<Staff> {
   return (await currentStaff()) ?? redirect(returnTo ? `/admin/login?next=${encodeURIComponent(returnTo)}` : "/admin/login");
 }
 
-/** Use at the top of every studio page and action. People without access go to a page they can use. */
+/** Use at the top of every studio page and action. People without access go to Home. */
 export async function requireStaff(area: Area, returnTo?: string): Promise<Staff> {
   const staff = await requireSignedIn(returnTo);
   if (staff.mustChangePassword) redirect("/admin/account");
-  if (!can(staff.role, area)) redirect(homePath(staff.role));
+  if (!can(staff.role, area)) redirect("/admin");
   return staff;
 }
 

@@ -12,7 +12,6 @@ export const ROLES: Record<Role, { label: string; detail: string; areas: Area[] 
 
 export const isRole = (value: unknown): value is Role => typeof value === "string" && Object.hasOwn(ROLES, value);
 export const can = (role: Role, area: Area) => ROLES[role].areas.includes(area);
-export const homePath = (role: Role) => `/admin/${ROLES[role].areas[0]}`;
 
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 200;

@@ -66,5 +66,5 @@ export async function saveProductAction(id: string | null, draft: unknown, stock
 
   // The catalogue is in the root layout (for the basket), so refresh every page.
   revalidatePath("/", "layout");
-  redirect(`/admin/products/${product.id}?saved=${id === null ? "new" : "1"}`);
+  redirect(`/admin/products/${product.id}?saved=${id === null ? "new" : Date.now()}`);
 }

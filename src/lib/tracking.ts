@@ -4,7 +4,8 @@ import { findProduct, type Product } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
 import { localPath, type Lang } from "@/lib/i18n";
 import { MESSAGES } from "@/lib/messages";
-import type { FulfillmentStage, OrderLine, StoredOrder } from "@/lib/orders";
+import { isLate, SHOP_TIME_ZONE } from "@/lib/ship-date";
+import { OPEN_STAGES, type FulfillmentStage, type OrderLine, type StoredOrder } from "@/lib/orders";
 
 /**
  * The tracking token is an HMAC of the Stripe session id. That makes it:
@@ -52,8 +53,9 @@ export function stageInfo(stage: FulfillmentStage, lang: Lang = "en"): StageInfo
   return { id: stage, ...MESSAGES[lang].stages[stage] };
 }
 
-/** Latest expected ship date: payment date + the longest lead time in the order. */
-export function expectedShipBy(catalog: Product[], order: Pick<StoredOrder, "paidAt" | "lines">): Date | null {
+/** The promised ship date. Orders without a stored one: payment date + the longest lead time in the order. */
+export function expectedShipBy(catalog: Product[], order: Pick<StoredOrder, "paidAt" | "lines"> & { shipBy?: string | null }): Date | null {
+  if (order.shipBy) return new Date(order.shipBy);
   if (!order.paidAt) return null;
   const days = Math.max(
     0,
@@ -68,5 +70,18 @@ export function expectedShipBy(catalog: Product[], order: Pick<StoredOrder, "pai
   return d;
 }
 
+/** When an order has to ship, or null once there's nothing left to make or ship. */
+export function shipDeadline(catalog: Product[], order: StoredOrder): { date: Date; late: boolean } | null {
+  const date = order.status === "paid" && OPEN_STAGES.includes(order.stage) ? expectedShipBy(catalog, order) : null;
+  return date && { date, late: isLate(date) };
+}
+
+/** For studio lists: "4 Dec", with the year only when it isn't this one. */
+export function formatShortDate(d: Date | string): string {
+  const date = new Date(d);
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year, timeZone: SHOP_TIME_ZONE });
+}
+
 export const formatDate = (d: Date | string, lang: Lang = "en") =>
-  new Date(d).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  new Date(d).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: SHOP_TIME_ZONE });

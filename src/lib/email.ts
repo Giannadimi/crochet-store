@@ -5,7 +5,7 @@ import { i18nFor, localizeProduct, MESSAGES } from "@/lib/messages";
 import { getStripe } from "@/lib/stripe";
 import { formatPrice, siteUrl } from "@/lib/format";
 import { findProduct, getColor, getSize, hoursLabel } from "@/lib/products";
-import { getAllProducts, type StockProblem } from "@/lib/catalog";
+import { getOrderProducts, type StockProblem } from "@/lib/catalog";
 import { expectedShipBy, formatDate, hasMadeToOrder, stageInfo, trackingUrl } from "@/lib/tracking";
 
 /**
@@ -72,7 +72,7 @@ async function send(
 export async function sendOrderConfirmation(order: OrderDetails, lang: Lang): Promise<void> {
   if (!order.email) return;
   const { m, price } = i18nFor(lang);
-  const catalog = lang === "en" ? [] : (await getAllProducts()).map((p) => localizeProduct(p, lang));
+  const catalog = lang === "en" ? [] : (await getOrderProducts(order)).map((p) => localizeProduct(p, lang));
 
   const rows = order.lines
     .map(
@@ -134,7 +134,7 @@ export async function sendNewOrderNotification(order: OrderDetails, stockProblem
   const to = shopOwnerEmails();
   if (to.length === 0) return false;
 
-  const catalog = await getAllProducts();
+  const catalog = await getOrderProducts(order);
   const madeToOrder = hasMadeToOrder(catalog, order.lines);
   const shipBy = expectedShipBy(catalog, { paidAt: new Date().toISOString(), lines: order.lines });
   const totalHours = order.lines.reduce(

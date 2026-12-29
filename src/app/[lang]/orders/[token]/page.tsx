@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { orders } from "@/lib/orders";
-import { getAllProducts } from "@/lib/catalog";
+import { getOrderProducts } from "@/lib/catalog";
 import { Rich } from "@/components/Rich";
 import { fmt } from "@/lib/i18n";
 import { localizeProduct, pageI18n } from "@/lib/messages";
@@ -40,7 +40,7 @@ export default async function OrderTrackerPage({ params }: { params: Params }) {
     );
   }
 
-  const catalog = (await getAllProducts()).map((p) => localizeProduct(p, lang));
+  const catalog = (await getOrderProducts(order)).map((p) => localizeProduct(p, lang));
   const stages = stagesFor(catalog, order, lang);
   // Ready-to-ship orders don't show "making"; if one is set to it, treat it as packing.
   const found = stages.findIndex((s) => s.id === order.stage);

@@ -3,11 +3,11 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { orders, type OrderDetails, type OrderLine, type OrderStatus } from "@/lib/orders";
-import { getAllProducts, takeOrderStock } from "@/lib/catalog";
+import { getProducts, takeOrderStock } from "@/lib/catalog";
 import type { Lang } from "@/lib/i18n";
 import { findProduct } from "@/lib/products";
 import { sendNewOrderNotification, sendOrderConfirmation } from "@/lib/email";
-import { trackingToken } from "@/lib/tracking";
+import { expectedShipBy, trackingToken } from "@/lib/tracking";
 
 // Signature verification needs the exact raw bytes and Node's crypto.
 export const runtime = "nodejs";
@@ -76,13 +76,16 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
   });
 
   // The studio is in English, so orders keep the English product names whatever language was used.
-  const catalog = await getAllProducts().catch(() => []);
-  const lines: OrderLine[] = (session.line_items?.data ?? []).map((li) => {
+  const bought = (session.line_items?.data ?? []).map((li) => {
     const product = li.price?.product;
-    const meta =
+    const meta: Stripe.Metadata =
       product && typeof product === "object" && !("deleted" in product && product.deleted)
         ? (product as Stripe.Product).metadata
         : {};
+    return { li, meta };
+  });
+  const catalog = await getProducts(bought.map(({ meta }) => meta.productId ?? "")).catch(() => []);
+  const lines: OrderLine[] = bought.map(({ li, meta }) => {
     return {
       productId: meta.productId ?? "unknown",
       colorId: meta.colorId ?? "unknown",
@@ -114,7 +117,12 @@ async function recordOrder(sessionId: string, status: OrderStatus) {
 
   // Atomic transition: only one delivery (completed vs async_payment_succeeded,
   // or concurrent retries) wins, so fulfilment runs exactly once.
-  const transitioned = await store.transitionStatus(session.id, status);
+  const transitioned = await store.transitionStatus(
+    session.id,
+    status,
+    // Without the products the date would come out as today. Left empty, it's worked out when shown.
+    catalog.length > 0 ? expectedShipBy(catalog, { paidAt: new Date().toISOString(), lines }) : null,
+  );
   if (transitioned && status === "paid") await fulfil(details, session.metadata?.lang === "el" ? "el" : "en");
 }
 

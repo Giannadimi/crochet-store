@@ -11,7 +11,7 @@ export default async function NewProductPage() {
   await requireStaff("products", "/admin/products/new");
   return (
     <div>
-      <Link href="/admin/products" className="text-sm text-ink-soft hover:text-ink">← All products</Link>
+      <Link href="/admin/products" className="text-sm text-ink-soft hover:text-ink">← Products</Link>
       <h1 className="mt-4 font-display text-4xl">Add a product</h1>
       <ProductForm id={null} initial={toDraft()} />
     </div>

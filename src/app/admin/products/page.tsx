@@ -2,49 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EyeIcon, PencilIcon } from "@/components/ActionIcons";
 import { AdminHeader } from "@/components/AdminHeader";
-import { Badge } from "@/components/Badge";
 import { Pager, parsePage } from "@/components/Pager";
 import { ProductPicture } from "@/components/ProductPicture";
+import { StockBadge } from "@/components/StockBadge";
 import { pickTab, StatusTabs } from "@/components/StatusTabs";
+import { parseSearch, StudioSearch } from "@/components/StudioSearch";
 import { requireStaff } from "@/lib/admin-auth";
 import { getAllProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
+import { greekTexts } from "@/lib/messages";
 import { clampPage } from "@/lib/orders";
-import { availabilityLabel, lowestPriceCents, type Product } from "@/lib/products";
+import { availabilityLabel, lowestPriceCents, stockStatus, type Product, type StockStatus } from "@/lib/products";
 
-export const metadata: Metadata = { title: "Studio products" };
+export const metadata: Metadata = { title: "Products" };
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 10;
-/** This many or fewer left counts as low stock. */
-const LOW_STOCK = 3;
+/** Ignores capitals and accents, so "σαλι" finds "Σάλι". */
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const nameMatches = (p: Product, search: string) => plain(`${p.name}\n${greekTexts(p)?.name ?? ""}`).includes(plain(search));
 
-type Status = "in-stock" | "low" | "sold-out" | "hidden";
-
-function statusOf(p: Product): Status {
-  if (p.hidden) return "hidden";
-  if (p.stock === 0) return "sold-out";
-  return p.stock <= LOW_STOCK ? "low" : "in-stock";
-}
-
-function StatusBadge({ product: p }: { product: Product }) {
-  switch (statusOf(p)) {
-    case "hidden":
-      return <Badge>Hidden</Badge>;
-    case "sold-out":
-      return <Badge tone="red">Sold out</Badge>;
-    case "low":
-      return <Badge tone="amber">Only {p.stock} left</Badge>;
-    default:
-      return <Badge tone="green">{p.stock} in stock</Badge>;
-  }
-}
-
-export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ status?: string | string[]; page?: string | string[] }> }) {
+export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ status?: string | string[]; page?: string | string[]; q?: string | string[] }> }) {
   await requireStaff("products", "/admin/products");
   const all = await getAllProducts();
   const q = await searchParams;
-  const count = (status: Status) => all.filter((p) => statusOf(p) === status).length;
+  const count = (status: StockStatus) => all.filter((p) => stockStatus(p) === status).length;
   const tabs = [
     { id: "all", label: "All", count: all.length },
     { id: "in-stock", label: "In stock", count: count("in-stock") },
@@ -53,18 +35,25 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
     { id: "hidden", label: "Hidden", count: count("hidden") },
   ];
   const tab = pickTab(tabs, q.status);
-  const shown = tab.id === "all" ? all : all.filter((p) => statusOf(p) === tab.id);
+  // Searching looks through every product, whichever tab was open.
+  const search = parseSearch(q.q);
+  const shown = search ? all.filter((p) => nameMatches(p, search)) : tab.id === "all" ? all : all.filter((p) => stockStatus(p) === tab.id);
   const page = clampPage(parsePage(q.page), shown.length, PAGE_SIZE);
 
   return (
     <div>
       <AdminHeader title="Products">
-        <Link href="/admin/products/new" className="btn-primary">Add product</Link>
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+          <StudioSearch action="/admin/products" label="Search products" value={search} />
+          <Link href="/admin/products/new" className="btn-primary max-sm:w-full">Add product</Link>
+        </div>
       </AdminHeader>
-      <StatusTabs label="Product status" base="/admin/products" tabs={tabs} current={tab.id} />
+      <StatusTabs label="Product status" base="/admin/products" tabs={tabs} current={search ? null : tab.id} />
 
       {shown.length === 0 && (
-        <p className="mt-4 rounded-2xl border border-oat bg-white px-4 py-12 text-center text-sm text-ink-soft">No products here.</p>
+        <p className="mt-4 rounded-2xl border border-oat bg-white px-4 py-12 text-center text-sm text-ink-soft">
+          {search ? `No product has “${search}” in its name.` : "No products here."}
+        </p>
       )}
       <ul className="mt-4 divide-y divide-oat overflow-hidden empty:hidden rounded-2xl border border-oat bg-white">
         {shown.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((p) => (
@@ -78,10 +67,10 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <span className="block text-xs text-ink-soft">
                   {formatPrice(lowestPriceCents(p))}
                   <span className="hidden sm:inline"> · {availabilityLabel(p.availability)}</span>
+                  {!p.images?.length && <span className="hidden sm:inline"> · No photo yet</span>}
                 </span>
               </span>
-              {!p.images?.length && <span className="hidden sm:flex"><Badge>No photo</Badge></span>}
-              <StatusBadge product={p} />
+              <span className="shrink-0 text-right sm:w-28 sm:text-left"><StockBadge product={p} /></span>
             </Link>
             {/* Hidden products have no page in the shop to look at. The gap keeps the icons lined up. */}
             {p.hidden ? (
@@ -97,7 +86,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           </li>
         ))}
       </ul>
-      <Pager label="Products" page={page} total={shown.length} size={PAGE_SIZE} href={(n) => `/admin/products?status=${tab.id}&page=${n}`} />
+      <Pager label="Products" page={page} total={shown.length} size={PAGE_SIZE} href={(n) => `/admin/products?${new URLSearchParams({ ...(search ? { q: search } : { status: tab.id }), page: String(n) })}`} />
     </div>
   );
 }

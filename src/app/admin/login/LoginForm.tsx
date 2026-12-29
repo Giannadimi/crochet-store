@@ -13,7 +13,7 @@ export function LoginForm({ next }: { next: string }) {
       <StudioField label="Password" name="password" type="password" autoComplete="current-password" />
       {state?.error && <p role="alert" className="text-sm text-accent-dark">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
-      <p className="text-xs text-ink-soft">Forgot your password? Ask the shop owner to reset it.</p>
+      <p className="text-xs text-ink/75">Forgot your password? Ask the shop owner to reset it.</p>
     </form>
   );
 }

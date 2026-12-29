@@ -59,6 +59,8 @@ export interface StoredOrder extends OrderDetails {
   /** Carrier tracking link, added when the parcel ships. */
   trackingUrl: string | null;
   paidAt: string | null;
+  /** The ship date promised when they paid. Null on orders from before it was stored. */
+  shipBy: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -75,8 +77,8 @@ export interface FulfillmentUpdate {
  */
 export type OrderFilter = "open" | "unpaid" | "all" | FulfillmentStage;
 
-/** Work still to do is listed oldest first, everything else newest first. */
-export const oldestFirst = (filter: OrderFilter) =>
+/** Work still to do is listed by ship-by date, everything else newest first. */
+export const byShipDate = (filter: OrderFilter) =>
   filter === "open" || (OPEN_STAGES as OrderFilter[]).includes(filter);
 
 export interface OrderPage {
@@ -85,6 +87,9 @@ export interface OrderPage {
   page: number;
   total: number;
 }
+
+/** `late`: still to do and past the ship-by date. */
+export type OrderCounts = Record<"open" | "received" | "making" | "packing" | "unpaid" | "late", number>;
 
 /** Keep a requested page inside 1..last. */
 export const clampPage = (page: number, total: number, size: number) =>
@@ -101,17 +106,20 @@ export interface OrderStore {
    * Atomically move an order to `to`. Returns true only for the caller that
    * performed the transition, so use it to gate one-time side effects.
    * A paid order is never moved back to another status. Moving to "paid" sets
-   * paidAt and records the first "received" stage event.
+   * paidAt and shipBy, and records the first "received" stage event.
    */
-  transitionStatus(sessionId: string, to: OrderStatus): Promise<boolean>;
+  transitionStatus(sessionId: string, to: OrderStatus, shipBy?: Date | null): Promise<boolean>;
 
   getOrder(sessionId: string): Promise<StoredOrder | null>;
   getOrderByToken(token: string): Promise<StoredOrder | null>;
   /**
-   * One page of the orders matching `filter`, in the order given by oldestFirst.
-   * A page past the end returns the last page.
+   * One page of the orders matching `filter`, in the order given by byShipDate.
+   * A page past the end returns the last page. `search` narrows it to orders whose customer
+   * name, email or order number contains that text.
    */
-  pageOrders(filter: OrderFilter, page: number, size: number): Promise<OrderPage>;
+  pageOrders(filter: OrderFilter, page: number, size: number, search?: string): Promise<OrderPage>;
+  /** How many orders still need something, for the tabs. Null if the database can't say yet. */
+  countOrders(): Promise<OrderCounts | null>;
   /**
    * Set the stage (and optional note / tracking link) of a paid order.
    * Appends a history event when the stage changes or a note is given.

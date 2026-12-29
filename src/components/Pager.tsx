@@ -16,7 +16,7 @@ export function Pager({ label, page, total, size, href }: {
   const last = Math.ceil(total / size);
   if (last <= 1) return null;
   const button = "btn-secondary px-4 py-2 text-sm";
-  const off = "inline-flex rounded-full border border-oat px-4 py-2 text-sm font-semibold text-ink-soft opacity-50";
+  const off = "inline-flex items-center rounded-lg border border-oat px-4 py-2 text-sm font-medium text-ink-soft opacity-50";
   return (
     <nav aria-label={`${label}, pages`} className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
       <p className="text-ink-soft">

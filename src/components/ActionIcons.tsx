@@ -24,6 +24,47 @@ export const PencilIcon = () => (
   </svg>
 );
 
+export const HomeIcon = () => (
+  <svg {...icon}>
+    <path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" />
+    <path d="M9.5 20.5V14h5v6.5" />
+  </svg>
+);
+
+export const ParcelIcon = () => (
+  <svg {...icon}>
+    <path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.300z" />
+    <path d="M4 7.300l8 4.400 8-4.400M12 11.700V21M8 5.150l8 4.400" />
+  </svg>
+);
+
+export const TagIcon = () => (
+  <svg {...icon}>
+    <path d="M12.600 3.500H20a.5.5 0 0 1 .5.5v7.400L11.900 20a1.700 1.700 0 0 1-2.400 0L4 14.500a1.700 1.700 0 0 1 0-2.400z" />
+    <circle cx="16" cy="8" r="1.250" />
+  </svg>
+);
+
+export const PeopleIcon = () => (
+  <svg {...icon}>
+    <circle cx="9" cy="8" r="3.500" />
+    <path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.600c2.100.8 3.500 2.700 3.500 5.400" />
+  </svg>
+);
+
+export const SearchIcon = () => (
+  <svg {...icon}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="M16 16l4.5 4.5" />
+  </svg>
+);
+
+export const TrashIcon = () => (
+  <svg {...icon}>
+    <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5l.8-12M10 11v5.5M14 11v5.5" />
+  </svg>
+);
+
 export const SignOutIcon = () => (
   <svg {...icon}>
     <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />

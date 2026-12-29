@@ -11,7 +11,6 @@ import { alternates, pageI18n } from "@/lib/messages";
 import { toneAt } from "@/lib/tones";
 
 type Params = Promise<{ lang: string; slug: string }>;
-type Search = Promise<{ color?: string | string[] }>;
 
 const bySlug = async (lang: Lang, slug: string) => (await getShopProducts(lang)).find((p) => p.slug === slug);
 
@@ -31,12 +30,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+// Doesn't read ?color= here: that would build the page again for every visitor. ProductDetail does it in the browser.
+export default async function ProductPage({ params }: { params: Params }) {
   const { lang, m, href } = await pageI18n(params);
   const { slug } = await params;
   const product = await bySlug(lang, slug);
   if (!product) notFound();
-  const color = (await searchParams).color;
 
   const all = await getShopProducts(lang);
   const tone = all.findIndex((p) => p.id === product.id);
@@ -68,7 +67,6 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
     <>
       <ProductDetail
         product={product}
-        initialColorId={typeof color === "string" ? color : undefined}
         tone={toneAt(tone)}
         breadcrumb={
           <nav className="text-sm text-ink-soft" aria-label={m.product.breadcrumb}>

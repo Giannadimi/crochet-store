@@ -1,7 +1,8 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { applyFulfillment, OPEN_STAGES, clampPage, oldestFirst, type OrderStore, type StoredOrder } from "@/lib/orders";
+import { isLate } from "@/lib/ship-date";
+import { applyFulfillment, OPEN_STAGES, byShipDate, clampPage, type OrderFilter, type OrderStore, type StoredOrder } from "@/lib/orders";
 
 /** Local-development order store: a single JSON file, writes serialised in-process. */
 
@@ -19,8 +20,15 @@ function normalise(o: StoredOrder): StoredOrder {
     stageHistory: o.stageHistory ?? [],
     trackingUrl: o.trackingUrl ?? null,
     paidAt: o.paidAt ?? null,
+    shipBy: o.shipBy ?? null,
   };
 }
+
+const matches = (o: StoredOrder, filter: OrderFilter) => {
+  if (filter === "all") return o.status !== "payment_failed";
+  if (filter === "unpaid") return o.status === "pending_payment";
+  return o.status === "paid" && (filter === "open" ? OPEN_STAGES.includes(o.stage) : o.stage === filter);
+};
 
 export function fileStore(): OrderStore {
   // Dev-only store; tell Turbopack not to trace this runtime path.
@@ -81,13 +89,14 @@ export function fileStore(): OrderStore {
           stageHistory: existing?.stageHistory ?? [],
           trackingUrl: existing?.trackingUrl ?? null,
           paidAt: existing?.paidAt ?? null,
+          shipBy: existing?.shipBy ?? null,
           createdAt: existing?.createdAt ?? now,
           updatedAt: now,
         };
         await save(db);
       }),
 
-    transitionStatus: (sessionId, to) =>
+    transitionStatus: (sessionId, to, shipBy = null) =>
       withLock(async () => {
         const db = await load();
         const order = db.orders[sessionId];
@@ -97,6 +106,7 @@ export function fileStore(): OrderStore {
         order.updatedAt = now;
         if (to === "paid") {
           order.paidAt = now;
+          order.shipBy = shipBy?.toISOString() ?? null;
           order.stage = "received";
           order.stageHistory = [{ stage: "received", at: now }];
         }
@@ -111,16 +121,26 @@ export function fileStore(): OrderStore {
       return Object.values((await load()).orders).find((o) => o.trackingToken === token) ?? null;
     },
 
-    pageOrders: async (filter, page, size) => {
-      const matches = (o: StoredOrder) => {
-        if (filter === "all") return o.status !== "payment_failed";
-        if (filter === "unpaid") return o.status === "pending_payment";
-        return o.status === "paid" && (filter === "open" ? OPEN_STAGES.includes(o.stage) : o.stage === filter);
-      };
+    countOrders: async () => {
+      const counts = { open: 0, received: 0, making: 0, packing: 0, unpaid: 0, late: 0 };
+      for (const o of Object.values((await load()).orders)) {
+        if (matches(o, "unpaid")) counts.unpaid++;
+        if (!matches(o, "open")) continue;
+        counts.open++;
+        counts[o.stage as "received" | "making" | "packing"]++;
+        if (o.shipBy && isLate(o.shipBy)) counts.late++;
+      }
+      return counts;
+    },
+
+    pageOrders: async (filter, page, size, search = "") => {
+      const text = search.toLowerCase();
       const all = Object.values((await load()).orders)
-        .filter(matches)
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.sessionId.localeCompare(b.sessionId));
-      if (oldestFirst(filter)) all.reverse();
+        .filter((o) => matches(o, filter) && [o.customerName, o.email, o.sessionId].some((v) => (v ?? "").toLowerCase().includes(text)))
+        .sort((a, b) =>
+          (byShipDate(filter) ? (a.shipBy ?? "").localeCompare(b.shipBy ?? "") : b.createdAt.localeCompare(a.createdAt)) ||
+          a.sessionId.localeCompare(b.sessionId),
+        );
       const p = clampPage(page, all.length, size);
       return { orders: all.slice((p - 1) * size, p * size), page: p, total: all.length };
     },

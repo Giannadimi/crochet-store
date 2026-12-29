@@ -30,6 +30,8 @@ interface ProductRow {
 interface ProductStore {
   /** `fresh` skips the shop's short-lived cache. */
   list(fresh: boolean): Promise<ProductRow[]>;
+  /** Only these products, always up to date. */
+  find(ids: string[]): Promise<ProductRow[]>;
   /**
    * Throws when `isNew` and the id or slug is already taken. With `setStock` false the live
    * count is left alone, so saving a product never undoes a sale made in the meantime.
@@ -57,22 +59,18 @@ function supabaseProducts(): ProductStore {
   // Saving in the studio refreshes the shop at once; the timer only covers edits made in Supabase itself.
   const cached = client({ next: { revalidate: 300 } });
 
+  const rows = ({ data, error }: { data: unknown; error: { code: string } | null }): ProductRow[] => {
+    if (!error) return data as ProductRow[];
+    // Table not created yet: keep the shop open with the starting products.
+    if (error.code !== "PGRST205" && error.code !== "42P01") throw error;
+    console.warn("[catalog] No products table. Run supabase/migrations/0003_products.sql.");
+    return [];
+  };
+
   return {
-    async list(fresh) {
-      const { data, error } = await (fresh ? live : cached)
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) {
-        // Table not created yet: keep the shop open with the starting products.
-        if (error.code === "PGRST205" || error.code === "42P01") {
-          console.warn("[catalog] No products table. Run supabase/migrations/0003_products.sql.");
-          return [];
-        }
-        throw error;
-      }
-      return data as ProductRow[];
-    },
+    list: async (fresh) =>
+      rows(await (fresh ? live : cached).from("products").select("*").order("created_at", { ascending: false })),
+    find: async (ids) => rows(await live.from("products").select("*").in("id", ids)),
     async save(product, { isNew, setStock }) {
       const { hidden = false, ...data } = product;
       const row = {
@@ -145,6 +143,7 @@ function fileProducts(): ProductStore {
 
   return {
     list: async () => (await load()).sort((a, b) => b.created_at.localeCompare(a.created_at)),
+    find: async (ids) => (await load()).filter((r) => ids.includes(r.id)),
     save: (product, { isNew, setStock }) =>
       change((rows) => {
         const at = rows.findIndex((r) => r.id === product.id);
@@ -195,9 +194,11 @@ export function isOwnPhoto(url: string): boolean {
   return url.startsWith(photoPrefix) && PHOTO_NAME.test(url.slice(photoPrefix.length));
 }
 
+const toProduct = (r: ProductRow): Product => ({ ...r.data, id: r.id, slug: r.slug, hidden: r.hidden, stock: r.stock ?? r.data.stock });
+
 const load = cache(async (fresh: boolean): Promise<Product[]> => {
   const rows = await productStore().list(fresh);
-  const saved = new Map(rows.map((r) => [r.id, { ...r.data, id: r.id, slug: r.slug, hidden: r.hidden, stock: r.stock ?? r.data.stock }]));
+  const saved = new Map(rows.map((r) => [r.id, toProduct(r)]));
   const seedIds = new Set(SEED_PRODUCTS.map((p) => p.id));
   // New pieces first, then the starting products in their usual order.
   return [
@@ -206,8 +207,24 @@ const load = cache(async (fresh: boolean): Promise<Product[]> => {
   ];
 });
 
-/** Everything, hidden products included, always up to date. For checkout, orders and the studio. */
+/** Everything, hidden products included, always up to date. Only for the studio: it reads the whole catalogue. */
 export const getAllProducts = () => load(true);
+
+/**
+ * Just these products, hidden ones included, always up to date. For checkout and orders, which
+ * run once per customer. Unknown ids are left out.
+ */
+export async function getProducts(ids: string[]): Promise<Product[]> {
+  // Ids can come straight from the browser; ours only ever look like this.
+  const wanted = [...new Set(ids)].filter((id) => /^[a-z0-9-]{1,80}$/.test(id));
+  if (wanted.length === 0) return [];
+  const saved = new Map((await productStore().find(wanted)).map((r) => [r.id, toProduct(r)]));
+  return wanted.flatMap((id) => saved.get(id) ?? SEED_PRODUCTS.find((p) => p.id === id) ?? []);
+}
+
+/** The products in these orders. */
+export const getOrderProducts = (...orders: { lines: { productId: string }[] }[]) =>
+  getProducts(orders.flatMap((o) => o.lines.map((l) => l.productId)));
 
 export interface StockProblem {
   name: string;
@@ -230,7 +247,7 @@ export async function takeOrderStock(lines: { productId: string; name: string; q
   const problems: StockProblem[] = [];
   let catalog: Product[] = [];
   try {
-    catalog = await getAllProducts();
+    catalog = await getProducts([...totals.keys()]);
   } catch (err) {
     console.error("[catalog] couldn't load products to update stock", err);
   }

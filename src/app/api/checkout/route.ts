@@ -11,7 +11,7 @@ import {
   maxQuantity,
   unitPriceCents,
 } from "@/lib/products";
-import { getAllProducts } from "@/lib/catalog";
+import { getProducts } from "@/lib/catalog";
 import { getStripe } from "@/lib/stripe";
 import { siteUrl } from "@/lib/format";
 import { fmt, hasLang, localPath, type Lang, type Messages } from "@/lib/i18n";
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
 
   try {
     // Always read the latest prices and stock, never a cached copy.
-    const catalog = (await getAllProducts()).map((p) => localizeProduct(p, lang));
+    const catalog = (await getProducts(lines.map((l) => l.productId))).map((p) => localizeProduct(p, lang));
     for (const line of lines) {
       const product = findProduct(catalog, line.productId);
       if (!product || product.hidden) throw new CartError(m.checkout.gone);

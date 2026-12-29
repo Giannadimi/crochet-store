@@ -10,7 +10,7 @@ export const STAGE_LABELS: Record<FulfillmentStage, string> = {
   delivered: "Delivered",
 };
 
-const STAGE_TONES = { received: "blue", making: "purple", packing: "amber", shipped: "green", delivered: "grey" } as const;
+const STAGE_TONES = { received: "pink", making: "green", packing: "amber", shipped: "solid-green", delivered: "grey" } as const;
 
 export function OrderBadge({ order }: { order: Pick<StoredOrder, "status" | "stage"> }) {
   if (order.status === "payment_failed") return <Badge tone="red">Payment failed</Badge>;

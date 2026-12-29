@@ -1,5 +1,4 @@
-export const studioInput =
-  "mt-1 w-full rounded-xl border border-oat-dark bg-white px-3 py-2.5 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30";
+export const studioInput = "studio-input mt-1";
 
 /** A labelled text box in the studio. */
 export function StudioField({ label, hint, ...input }: { label: string; hint?: string } & React.ComponentProps<"input">) {
