@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
@@ -57,6 +58,7 @@ export function CartDrawer() {
   const progress = Math.min(100, (subtotalCents / FREE_SHIPPING_THRESHOLD_CENTS) * 100);
 
   async function checkout() {
+    track("Start checkout", { items: itemCount });
     setPending(true);
     setError(null);
     try {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { getShopProducts } from "@/lib/catalog";
@@ -8,6 +9,7 @@ import { lowestPriceCents, maxQuantity } from "@/lib/products";
 import { siteUrl } from "@/lib/format";
 import type { Lang } from "@/lib/i18n";
 import { alternates, pageI18n } from "@/lib/messages";
+import { breadcrumbJsonLd, shareCard } from "@/lib/seo";
 import { shopPath } from "@/lib/shop";
 import { toneAt } from "@/lib/tones";
 
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: product.name,
     description: [product.tagline, product.fiber && `${product.fiber}.`].filter(Boolean).join(" ") || product.description.slice(0, 160),
-    ...(product.images?.[0] ? { openGraph: { images: [product.images[0]] } } : {}),
+    openGraph: shareCard(lang, product.images?.[0]),
     alternates: alternates(lang, `/products/${product.slug}`),
   };
 }
@@ -46,6 +48,7 @@ export default async function ProductPage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    sku: product.id,
     description: product.description,
     ...(product.fiber ? { material: product.fiber } : {}),
     ...(product.images?.length ? { image: product.images.map((src) => new URL(src, siteUrl()).toString()) } : {}),
@@ -89,7 +92,14 @@ export default async function ProductPage({ params }: { params: Params }) {
         </section>
       )}
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: m.product.shop, path: href(shopPath()) },
+          { name: m.nav[product.category], path: href(shopPath(product.category)) },
+          { name: product.name, path: href(`/products/${product.slug}`) },
+        ])}
+      />
     </>
   );
 }

@@ -137,6 +137,22 @@ Add and edit products at `/admin/products`. Changes show in the shop straight aw
 - The orders list is sorted, counted and searched by the database with indexes, one page at a time
   (`supabase/migrations/0007_orders_at_scale.sql`).
 
+### Google and visitor statistics
+
+- `/sitemap.xml` and `/robots.txt` are made from the products and need `NEXT_PUBLIC_SITE_URL` to be the real
+  address. Page titles and descriptions are in `meta` in `src/messages/`.
+- Optional: set `GOOGLE_SITE_VERIFICATION` to the code from Google Search Console.
+- `src/components/Stats.tsx` uses Vercel Web Analytics and Speed Insights, without cookies, on Vercel only. Enable
+  both in the Vercel project. It hides private order links and payment ids. "Add to basket" and "Start
+  checkout" are sent as custom events, which need a paid Vercel plan.
+- `public/brand/share.jpg` is the picture for shared links. Products with photos use their own.
+
+### Sign-in limit
+
+After 5 wrong passwords for an account, or 20 in total, a visitor waits 15 minutes. It's counted per
+visitor, so nobody can lock the owner out. Run `supabase/migrations/0008_login_attempts.sql` to share the count between
+servers; until then each server counts on its own.
+
 ## Testing webhooks locally
 
 ```bash

@@ -7,11 +7,13 @@ import { Header } from "@/components/Header";
 import { I18nProvider } from "@/components/I18nProvider";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { Stats } from "@/components/Stats";
 import { getShopProducts } from "@/lib/catalog";
 import { fontVariables } from "@/lib/fonts";
 import { LANGS } from "@/lib/i18n";
 import { pageI18n, shopMessages } from "@/lib/messages";
 import { SITE_ICONS, siteUrl } from "@/lib/format";
+import { shareCard } from "@/lib/seo";
 
 type Params = Promise<{ lang: string }>;
 
@@ -27,7 +29,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     appleWebApp: { capable: true, title: "Jasmine Crochet", statusBarStyle: "default" },
     formatDetection: { telephone: false },
     icons: SITE_ICONS,
-    openGraph: { type: "website", siteName: "Jasmine Crochet", locale: lang === "el" ? "el_GR" : "en_GB" },
+    openGraph: shareCard(lang),
+    twitter: { card: "summary_large_image" },
+    // Proves to Google Search Console that the shop is ours.
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   };
 }
 
@@ -74,6 +79,7 @@ export default async function ShopLayout({ children, params }: { children: React
             <CartDrawer />
             <InstallPrompt />
             <ServiceWorkerRegister />
+            {process.env.VERCEL && <Stats />}
           </CartProvider>
         </I18nProvider>
       </body>

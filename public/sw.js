@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return; // Stripe, fonts CDN, etc.
-  if (url.pathname.startsWith("/api/")) return; // never cache API/webhooks
+  if (/^\/(api|_vercel)\//.test(url.pathname)) return; // never cache API/webhooks or visitor statistics
   if (request.headers.get("RSC") || url.searchParams.has("_rsc")) return; // Next.js flight data
 
   // Pages: network-first, fall back to cache, then the offline page.

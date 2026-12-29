@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Flower } from "@/components/Flower";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductGrid } from "@/components/ProductGrid";
 import { getShopProducts } from "@/lib/catalog";
 import type { Lang, Messages } from "@/lib/i18n";
 import { i18nFor } from "@/lib/messages";
+import { breadcrumbJsonLd } from "@/lib/seo";
 import { byCategory, onPage, SHOP_PAGES, shopPath, type ShopPageId } from "@/lib/shop";
 import { toneAt } from "@/lib/tones";
 
@@ -24,6 +26,7 @@ export async function ShopPage({ lang, page }: { lang: Lang; page?: ShopPageId }
 
   return (
     <>
+      {page && <JsonLd data={breadcrumbJsonLd([{ name: m.product.shop, path: href(shopPath()) }, { name: shopPageTitle(m, page), path: href(shopPath(page)) }])} />}
       <section className="relative -mt-28 overflow-hidden" style={{ backgroundColor: tone.bg, color: tone.text }}>
         <span aria-hidden className="absolute -right-24 -top-10 block w-80 md:right-0 md:w-[26rem]" style={{ color: tone.soft }}>
           <Flower className="h-full w-full" />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ShopPage, shopPageIntro, shopPageTitle } from "@/components/ShopPage";
+import { ShopPage } from "@/components/ShopPage";
 import { alternates, pageI18n } from "@/lib/messages";
 import { isShopPage, SHOP_PAGES, shopPath } from "@/lib/shop";
 
@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { lang, m } = await pageI18n(params);
   const { category } = await params;
   if (!isShopPage(category)) return {};
-  return { title: shopPageTitle(m, category), description: shopPageIntro(m, category), alternates: alternates(lang, shopPath(category)) };
+  return { ...m.meta.shop[category], alternates: alternates(lang, shopPath(category)) };
 }
 
 export default async function CategoryPage({ params }: { params: Params }) {

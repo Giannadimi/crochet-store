@@ -15,6 +15,9 @@ export const LOGOS = {
   stampWhite: { src: "/brand/stamp-white.png", width: 4800, height: 4800 },
 } as const;
 
+/** Shown when someone shares a link to the shop. Products with photos use their own photo. */
+export const SHARE_IMAGE = { url: "/brand/share.jpg", width: 1200, height: 630, alt: "Jasmine Crochet" };
+
 export const INSTAGRAM_URL = "https://www.instagram.com/jasmine.crochet.gr/";
 
 /** "Follow us" in the footer. Paste the address of a profile to show it; empty ones stay hidden. */

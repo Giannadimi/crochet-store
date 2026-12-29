@@ -12,6 +12,7 @@ import {
   signOut,
   startSession,
 } from "@/lib/admin-auth";
+import { startLoginTry, TOO_MANY_TRIES } from "@/lib/login-limit";
 import { EmailTakenError, hashPassword, staffStore, type StaffRow } from "@/lib/staff-store";
 import { checkNewPassword, checkPerson } from "@/lib/staff-input";
 import { FULFILLMENT_STAGES, orders, type FulfillmentStage } from "@/lib/orders";
@@ -28,8 +29,11 @@ export interface LoginState {
 export async function loginAction(_prev: LoginState | undefined, form: FormData): Promise<LoginState> {
   await pause();
   const email = normaliseEmail(form.get("email"));
+  const attempt = await startLoginTry(email);
+  if (!attempt.allowed) return { error: TOO_MANY_TRIES, email };
   const ok = await checkPasswordAndSignIn(email, String(form.get("password") ?? "").slice(0, 1000));
   if (!ok) return { error: "That email and password don't match an account.", email };
+  await attempt.clear();
   redirect(safeReturnPath(form.get("next")));
 }
 
@@ -46,7 +50,10 @@ export async function setupAction(_prev: SetupState | undefined, form: FormData)
   const password = String(form.get("password") ?? "");
   const fail = (error: string): SetupState => ({ error, ...person });
 
+  const attempt = await startLoginTry("setup");
+  if (!attempt.allowed) return fail(TOO_MANY_TRIES);
   if (!isSetupPassword(String(form.get("setupPassword") ?? ""))) return fail("The setup password isn't right.");
+  await attempt.clear();
   if (!(await needsOwner())) return fail("The studio already has an owner. Go to the sign-in page.");
   const problem = checkPerson(person) ?? checkNewPassword(password, String(form.get("confirm") ?? ""));
   if (problem) return fail(problem);

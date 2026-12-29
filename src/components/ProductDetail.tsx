@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useCart } from "@/components/CartProvider";
@@ -61,6 +62,7 @@ export function ProductDetail({ product, tone, breadcrumb }: { product: Product;
       return;
     }
     addItem(product, { colorId: color.id, sizeId: size.id, quantity });
+    track("Add to basket", { product: product.slug });
     setQty(1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);

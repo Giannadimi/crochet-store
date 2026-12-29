@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Hero } from "@/components/Hero";
+import { JsonLd } from "@/components/JsonLd";
 import { HoursChart } from "@/components/HoursChart";
 import { Marquee } from "@/components/Marquee";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -9,6 +10,7 @@ import { getShopProducts } from "@/lib/catalog";
 import { formatWholePrice } from "@/lib/format";
 import { fmt } from "@/lib/i18n";
 import { alternates, pageI18n } from "@/lib/messages";
+import { shopJsonLd } from "@/lib/seo";
 import { byCategory, shopPath } from "@/lib/shop";
 import { FREE_SHIPPING_THRESHOLD_CENTS, maxQuantity, type Product, type ProductKind } from "@/lib/products";
 
@@ -34,6 +36,7 @@ export default async function HomePage({ params }: { params: Params }) {
   const groups = byCategory(products);
   return (
     <>
+      <JsonLd data={shopJsonLd(lang)} />
       <Hero products={heroPicks(products)} />
       <Marquee label={m.facts.label} facts={facts} />
 

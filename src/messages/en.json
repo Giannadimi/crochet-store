@@ -2,7 +2,13 @@
   "meta": {
     "title": "Jasmine Crochet — Handmade crochet clothing & accessories",
     "description": "Hand-crocheted clothing and accessories, made in small batches. Scrunchies, bucket hats, cardigans and more.",
-    "helpDescription": "Shipping, making times, order tracking, payment and yarn care."
+    "helpDescription": "Shipping, making times, order tracking, payment and yarn care.",
+    "shop": {
+      "all": { "title": "Shop all handmade crochet", "description": "Every handmade crochet piece in one place: accessories and clothing, crocheted in small batches and shipped with tracking." },
+      "accessories": { "title": "Handmade crochet accessories", "description": "Crochet accessories made by hand: scrunchies, keychains, bookmarks, coasters and pouches. Easy handmade gifts." },
+      "wearables": { "title": "Handmade crochet clothing", "description": "Crochet tops, bucket hats, shawls and cardigans, made by hand in your size and colour." },
+      "made-to-order": { "title": "Made-to-order crochet", "description": "Crochet pieces made just for you after you order, in the size and colour you choose. The making time is shown on each piece." }
+    }
   },
   "nav": {
     "main": "Main",
@@ -160,6 +166,11 @@
     "title": "Dropped a stitch",
     "text": "We couldn't find that page.",
     "back": "Back to the shop"
+  },
+  "error": {
+    "title": "Tangled yarn",
+    "text": "This page couldn't load. It's usually a short problem, and your basket is safe.",
+    "retry": "Try again"
   },
   "offline": {
     "title": "You're offline",
