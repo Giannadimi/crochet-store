@@ -7,17 +7,17 @@ import { useCart } from "@/components/CartProvider";
 import { Flower } from "@/components/Flower";
 import { useI18n } from "@/components/I18nProvider";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ShopMenu } from "@/components/ShopMenu";
 import { SHOW_INSTALL_EVENT } from "@/components/InstallPrompt";
 import { INSTAGRAM_URL } from "@/lib/brand";
-import { fmt, SHOW_LANGUAGE_SWITCHER, stripLang } from "@/lib/i18n";
+import { fmt, SHOW_LANGUAGE_SWITCHER, stripLang, type ShopMessages } from "@/lib/i18n";
+import { CATEGORIES, navLabel, shopPath } from "@/lib/shop";
 
-const NAV = [
-  { href: "/shop", label: "shopAll" },
-  { href: "/shop/accessories", label: "accessories" },
-  { href: "/shop/wearables", label: "wearables" },
-  { href: "/shop/made-to-order", label: "madeToOrder" },
-  { href: "/#craft", label: "craft" },
-] as const;
+/** Next to "Shop", which has the categories under it. */
+const LINKS = [
+  { path: shopPath("made-to-order"), label: (m: ShopMessages) => m.nav.madeToOrder },
+  { path: "/#craft", label: (m: ShopMessages) => m.nav.craft },
+];
 
 export function Header() {
   const { itemCount, open, hydrated } = useCart();
@@ -32,12 +32,15 @@ export function Header() {
       <div className="relative z-10 mx-3 flex h-16 translate-y-[calc(0.75rem+env(safe-area-inset-top))] items-center justify-between gap-3 rounded-full bg-white pl-3 pr-2 text-ink shadow-[0_2px_16px_rgba(10,61,44,.14)] md:mx-auto md:max-w-5xl">
         <Link href={href("/")} className="group flex items-center gap-2.5" aria-label={m.nav.home}>
           <Flower className="h-10 w-10 text-green transition-transform duration-700 motion-safe:group-hover:rotate-[72deg]" />
-          <span className="whitespace-nowrap font-display text-lg leading-none sm:text-xl">Jasmine Crochet</span>
+          <span className="whitespace-nowrap font-display text-lg leading-none max-[374px]:text-sm sm:text-xl">Jasmine Crochet</span>
         </Link>
 
-        <nav className="hidden gap-5 lg:flex xl:gap-6" aria-label={m.nav.main}>
-          {NAV.map((n) => (
-            <Link key={n.href} href={href(n.href)} aria-current={path === n.href ? "page" : undefined} className="nav-link whitespace-nowrap decoration-2 aria-[current]:underline">{m.nav[n.label]}</Link>
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-8" aria-label={m.nav.main}>
+          <ShopMenu />
+          {LINKS.map((l) => (
+            <Link key={l.path} href={href(l.path)} aria-current={path === l.path ? "page" : undefined} className="nav-link whitespace-nowrap decoration-2 aria-[current]:underline">
+              {l.label(m)}
+            </Link>
           ))}
         </nav>
 
@@ -116,15 +119,24 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         className="fixed inset-0 flex flex-col justify-between overflow-y-auto bg-pink pt-28 lg:hidden"
       >
         <ul className="px-6">
-          {NAV.map((n, i) => (
-            <li key={n.href}>
-              <Link
-                ref={i === 0 ? first : undefined}
-                href={href(n.href)}
-                onClick={onClose}
-                className="block py-2 font-display text-[1.75rem] leading-tight"
-              >
-                {m.nav[n.label]}
+          <li>
+            <Link ref={first} href={href(shopPath())} onClick={onClose} className="block py-2 font-display text-[2.25rem] leading-tight">
+              {m.nav.shop}
+            </Link>
+            <ul className="mb-4 mt-1 border-l-2 border-ink pl-5">
+              {CATEGORIES.map((id) => (
+                <li key={id}>
+                  <Link href={href(shopPath(id))} onClick={onClose} className="block py-2.5 text-xl font-medium leading-tight">
+                    {navLabel(m, id)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+          {LINKS.map((l) => (
+            <li key={l.path}>
+              <Link href={href(l.path)} onClick={onClose} className="block py-2 font-display text-[2.25rem] leading-tight">
+                {l.label(m)}
               </Link>
             </li>
           ))}

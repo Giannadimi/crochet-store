@@ -23,6 +23,9 @@ Checked against the project on 29 December 2026. Tick things off with `[x]`.
       customers get no order emails from the shop. A Gmail address can't be the sender.
 - [ ] **(You)** Activate the Stripe account and put the live keys and live webhook in Vercel. This
       computer uses test keys.
+- [ ] **(You)** Move the Vercel account to the Pro plan. The free Hobby plan is for non-commercial sites only.
+- [ ] **(You)** Add the missing settings in Vercel: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and
+      `RESEND_API_KEY`. When there is a domain, change `NEXT_PUBLIC_SITE_URL` to it.
 - [ ] **(You)** Check that Vercel has every setting listed in `.env.example`, with the real site address.
 - [ ] **(You + Code)** Place a full test order: pay, get the email, see it in the admin, mark it as
       shipped, open the tracking page. Then do one small real order and refund it.

@@ -14,6 +14,8 @@
     "main": "Main",
     "home": "Jasmine Crochet home",
     "skip": "Skip to content",
+    "shop": "Shop",
+    "categories": "Shop categories",
     "shopAll": "Shop all",
     "accessories": "Accessories",
     "wearables": "Wearables",
@@ -45,12 +47,9 @@
     ]
   },
   "catalog": {
-    "title": "The goods",
-    "categories": "Categories",
     "seeAll": "See all {n}",
     "accessoriesIntro": "Little things for every day, and easy gifts.",
     "wearablesIntro": "Tops, hats, shawls and cardigans.",
-    "all": "All",
     "madeToOrderIntro": "These pieces are crocheted just for you after you order, in your chosen size and colour. The making time is shown on each piece, and we email you tracking as soon as it ships.",
     "empty": "Nothing here right now. New pieces are on the way."
   },
@@ -63,7 +62,6 @@
     "byHand": "{hours} by hand",
     "coloursOf": "{name} colours",
     "breadcrumb": "Breadcrumb",
-    "shop": "Shop",
     "colour": "Colour:",
     "size": "Size & fit",
     "chooseSize": "Choose a size",

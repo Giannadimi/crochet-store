@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         tone={toneAt(tone)}
         breadcrumb={
           <nav className="text-sm text-ink-soft" aria-label={m.product.breadcrumb}>
-            <Link href={href("/shop")} className="hover:underline">{m.product.shop}</Link>
+            <Link href={href("/shop")} className="hover:underline">{m.nav.shop}</Link>
             <span className="mx-2" aria-hidden>/</span>
             <Link href={href(shopPath(product.category))} className="hover:underline">{m.nav[product.category]}</Link>
           </nav>
@@ -95,7 +95,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <JsonLd data={jsonLd} />
       <JsonLd
         data={breadcrumbJsonLd([
-          { name: m.product.shop, path: href(shopPath()) },
+          { name: m.nav.shop, path: href(shopPath()) },
           { name: m.nav[product.category], path: href(shopPath(product.category)) },
           { name: product.name, path: href(`/products/${product.slug}`) },
         ])}
